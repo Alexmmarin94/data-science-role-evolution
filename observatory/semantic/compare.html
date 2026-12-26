@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trabajo en datos · Estados Unidos · __DAY__</title>
+<style>
+  :root { --ink:#142d34; --a:#006d68; --b:#a4431e; --muted:#486068; --line:#d7dfdc }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); background:#f7f7f1; font:16px/1.5 system-ui,sans-serif }
+  main { width:min(1090px,93%); margin:auto; padding:24px 0 42px }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; border-bottom:2px solid; padding-bottom:12px; gap:4px;
+           font:600 13px/1.6 ui-monospace,monospace; text-transform:uppercase; letter-spacing:1.3px }
+  h1 { font:normal clamp(34px,5.6vw,67px)/1.07 Georgia,serif; letter-spacing:-.04em; max-width:860px; margin:30px 0 12px }
+  p { color:var(--muted); margin:0 0 20px; max-width:850px }
+  .profiles { display:grid; grid-template-columns:repeat(2,1fr); gap:18px; margin:26px 0 }
+  label { display:block; font-size:14px; font-weight:650; min-width:0 }
+  .profiles label { padding:15px 20px; color:var(--a); border-top:4px solid; background:#e1eee9 }
+  .profiles label+label { color:var(--b); background:#f7e9de }
+  select { display:block; width:100%; min-width:0; font:inherit; font-size:17px; color:var(--ink); background:white; border:1px solid #99aeac; border-radius:5px; padding:8px; margin:5px 0 }
+  select:focus-visible { outline:3px solid #235bc2; outline-offset:2px }
+  section { background:#fff; border:1px solid var(--line); padding:22px 26px; border-radius:6px }
+  .options { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap }
+  .options label { min-width:min(100%,240px); max-width:100% }
+  .options select { font-size:15px }
+  #note { font-size:14px; margin:10px 0 14px }
+  .legend { display:flex; gap:10px 26px; flex-wrap:wrap; padding:12px 0; border-top:1px solid var(--line); font-weight:650; font-size:14px; background:white;
+            position:sticky; top:0; z-index:1 }
+  .legend span:first-child { color:var(--a) }
+  .legend span+span { color:var(--b) }
+  .legend span::before { content:""; display:inline-block; width:17px; height:9px; margin-right:6px; background:currentColor }
+  .legend span+span::before { border-radius:6px }
+  .row { display:grid; grid-template-columns:24% 1fr; align-items:center; border-top:1px solid var(--line); font-weight:620; gap:8px; font-size:15px; padding:10px 0 }
+  .bar { display:grid; align-items:center; grid-template-columns:1fr 146px; gap:14px; font-size:14px; color:var(--a); text-align:right; font-variant-numeric:tabular-nums }
+  .bar+.bar { color:var(--b); margin-top:3px }
+  .track { height:10px; background:#f1f3f1; overflow:hidden }
+  .fill { height:100%; background:currentColor }
+  .bar+.bar .fill { border-radius:5px }
+  .count { display:inline-block; width:76px; color:var(--muted); font-weight:400; font-size:13px }
+  footer { margin-top:24px; font-size:14px }
+  a { color:var(--a) }
+  @media(max-width:670px) {
+    .profiles { grid-template-columns:1fr; gap:8px; margin:12px 0 }
+    .profiles label,section { padding:10px 12px }
+    .options label,.options select { width:100% }
+    .row { grid-template-columns:1fr; gap:5px }
+    .bar { grid-template-columns:1fr 132px; gap:3px }
+    .legend { font-size:12px; gap:3px 9px }
+    .count { width:70px }
+    h1 { margin-top:20px }
+  }
+</style>
+<main>
+<header><span>Observatorio de empleo en datos</span><span>EE. UU. &nbsp; / &nbsp; __DAY__</span></header>
+<h1>¿Qué cambia de un puesto a otro?</h1>
+<p>Compara las tareas y habilidades que aparecen en las ofertas de dos familias profesionales. La muestra reúne <strong id="total"></strong> ofertas con descripción.</p>
+<div class="profiles">
+  <label>A · Primer perfil<select id="a"></select><span id="na"></span></label>
+  <label>B · Segundo perfil<select id="b"></select><span id="nb"></span></label>
+</div>
+<section aria-label="Comparación de ofertas">
+  <div class="options">
+    <label>Qué comparar
+      <select id="measure">
+        <option value="tasks">Responsabilidades</option>
+        <option value="requested">Habilidades en el perfil solicitado</option>
+        <option value="required">Requisitos explícitos o mínimos</option>
+        <option value="preferred">Habilidades deseables</option>
+        <option value="work">Uso en el trabajo</option>
+        <option value="all">Todas las menciones</option>
+      </select>
+    </label>
+    <label>Ordenar por
+      <select id="sort"><option value="gap">Mayor diferencia</option><option value="a">Frecuencia en A</option><option value="b">Frecuencia en B</option></select>
+    </label>
+  </div>
+  <p id="note"></p>
+  <div class="legend" aria-live="polite"><span id="la"></span><span id="lb"></span></div>
+  <div id="rows"></div>
+  <noscript>Activa JavaScript para consultar las cifras incluidas en este archivo.</noscript>
+</section>
+<footer>
+  <p><strong>Cómo leer las cifras.</strong> Cada barra indica la proporción de ofertas con descripción en el perfil seleccionado. Los paréntesis indican el número de ofertas. Una misma oferta puede incluir varias tareas. Cada habilidad se cuenta una vez según su contexto de mayor prioridad.</p>
+  <p>La clasificación automática puede omitir tareas o confundir requisitos y preferencias. Data science incluye Decision Science. La muestra tiene mayor presencia de empresas tecnológicas. En SmartRecruiters solo se busca el texto de títulos preseleccionados. Esta captura permite comparar perfiles en una fecha. Para medir evolución hacen falta varias fechas comparables.</p>
+  <a href="https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/SEMANTICS.md">Método y límites</a> ·
+  <a href="https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/semantic">Último informe en GitHub</a>
+</footer>
+</main>
+<script>
+const profiles = __PROFILES__;
+const labels = {
+  "Experimentation":"Experimentación", "Causal inference":"Inferencia causal",
+  "Predictive modeling":"Modelos predictivos", "Model deployment":"Despliegue de modelos",
+  "Model evaluation":"Evaluación de modelos", "Statistical analysis":"Análisis estadístico",
+  "Data pipelines":"Flujos de datos", "Reporting & metrics":"Informes y métricas",
+  "Generative AI systems":"Sistemas de IA generativa", "Statistics":"Estadística",
+  "Generative AI":"IA generativa", "Retrieval augmented generation":"Generación con recuperación (RAG)"
+};
+const notes = {
+  tasks:"Tareas detectadas en el texto mediante reglas y similitud semántica. Las omisiones son posibles.",
+  requested:"Incluye requisitos explícitos y otras cualificaciones del perfil. Algunas ofertas aceptan varias tecnologías alternativas.",
+  required:"El anuncio emplea lenguaje de obligación o incluye la habilidad en una sección de requisitos mínimos.",
+  preferred:"El anuncio valora la habilidad y no se ha detectado una exigencia de mayor prioridad.",
+  work:"La oferta menciona la habilidad en las tareas y no se ha detectado como requisito o preferencia.",
+  all:"Incluye cualquier contexto, también las menciones sin una petición clara."
+};
+const get = id => document.getElementById(id);
+const number = n => n.toLocaleString("es-ES");
+const percent = n => n.toLocaleString("es-ES",{style:"percent",minimumFractionDigits:1,maximumFractionDigits:1});
+const roles = Object.keys(profiles);
+get("total").textContent = number(roles.reduce((n,r) => n + profiles[r].n,0));
+for (const id of ["a","b"]) {
+  for (const role of roles) get(id).add(new Option(role,role));
+  const choice = id === "a" ? "Data science" : "Machine learning";
+  get(id).value = roles.includes(choice) ? choice : roles[0] || "";
+}
+function count(p,k,mode) {
+  if (mode === "tasks") return p.tasks[k];
+  const ctx = p.skills[k];
+  if (mode === "requested") return ctx.required + ctx.qualification;
+  if (mode === "all") return Object.values(ctx).reduce((a,b) => a+b,0);
+  return ctx[mode];
+}
+function draw() {
+  const box = get("rows");
+  box.replaceChildren();
+  if (!roles.length) { box.textContent = "No hay ofertas con descripción."; return; }
+  const [a,b] = ["a","b"].map(id => {
+    const name = get(id).value, p = profiles[name];
+    get("n"+id).textContent = number(p.n) + " ofertas con texto" + (p.n < 20 ? " · Muestra pequeña" : "");
+    get("l"+id).textContent = id.toUpperCase()+" · "+name;
+    return p;
+  });
+  const mode = get("measure").value, sort = get("sort").value;
+  const items = Object.keys(mode === "tasks" ? a.tasks : a.skills).map(key => {
+    const x = count(a,key,mode), y = count(b,key,mode);
+    return {key, x, y, a:x/a.n, b:y/b.n, gap:Math.abs(x/a.n-y/b.n)};
+  }).sort((u,v) => v[sort]-u[sort] || v.a-u.a);
+  const ceiling = Math.max(.1, Math.ceil(10*Math.max(...items.flatMap(d => [d.a,d.b])))/10);
+  get("note").textContent = notes[mode] + " Escala común de 0 a "+Math.round(ceiling*100)+" %.";
+  for (const d of items) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const title = document.createElement("div");
+    title.textContent = labels[d.key] || d.key;
+    const bars = document.createElement("div");
+    for (const [id,rate,n] of [["A",d.a,d.x],["B",d.b,d.y]]) {
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.setAttribute("aria-label",id+" "+percent(rate)+", "+number(n)+" ofertas");
+      bar.innerHTML = '<div class="track"><div class="fill"></div></div><div>'+percent(rate)+'<span class="count">('+number(n)+')</span></div>';
+      bar.querySelector(".fill").style.width = rate / ceiling * 100 + "%";
+      bars.append(bar);
+    }
+    row.append(title,bars);
+    box.append(row);
+  }
+}
+document.querySelectorAll("select").forEach(s => s.addEventListener("change",draw));
+draw();
+</script>
+</html>
