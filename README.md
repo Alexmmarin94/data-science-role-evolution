@@ -4,7 +4,7 @@
 
 1,510 ads matched a role family by title. Another 938 ads mentioned a tracked activity under a different title. These are leads for review.
 
-[Download counts by board and role](2026-12-26.json) · [Methods and code](https://github.com/Alexmmarin94/data-science-role-evolution/tree/main)
+[Explore responsibilities and skill context](semantic/) · [Download counts by board and role](2026-12-26.json) · [Methods and code](https://github.com/Alexmmarin94/data-science-role-evolution/tree/main)
 
 ## Title families
 
