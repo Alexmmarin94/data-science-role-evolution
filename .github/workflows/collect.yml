@@ -1,0 +1,70 @@
+name: Daily US job observatory
+
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/collect.yml'
+      - 'observatory/**'
+      - 'tests/**'
+      - 'configs/boards.csv'
+      - 'pyproject.toml'
+      - 'uv.lock'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-observatory
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - name: Install and test
+        run: |
+          uv sync --locked
+          uv run --locked pytest -q
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        if: github.event_name != 'push'
+        with:
+          ref: history
+          path: published
+      - name: Verify the four APIs on code changes
+        if: github.event_name == 'push'
+        run: |
+          awk -F, 'NR==1 || $2 ~ /^(airbnb|notion|palantir|CityOfPhiladelphia)$/' configs/boards.csv > sample.csv
+          test "$(wc -l < sample.csv)" -eq 5
+          uv run --locked python -m observatory.collect --panel sample.csv
+      - name: Collect and publish only aggregate counts
+        if: github.event_name != 'push'
+        run: |
+          day=$(date -u +%F)
+          uv run --locked python -m observatory.collect
+          uv run --locked python -m observatory.publish "$day" published
+          cd published
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$day.json" README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Update US job counts for $day"
+            git push origin HEAD:history
+          fi
