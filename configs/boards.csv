@@ -1,0 +1,408 @@
+source,board,sector
+greenhouse,anthropic,AI & research
+ashby,anyscale,AI & research
+ashby,artificialanalysis,AI & research
+ashby,baseten,AI & research
+ashby,bespokelabs,AI & research
+ashby,bland,AI & research
+ashby,cognition,AI & research
+ashby,cohere,AI & research
+greenhouse,coreweave,AI & research
+greenhouse,dataiku,AI & research
+ashby,decagon,AI & research
+ashby,deepgram,AI & research
+ashby,dust,AI & research
+ashby,elevenlabs,AI & research
+ashby,harvey,AI & research
+ashby,imagineart,AI & research
+ashby,lambda,AI & research
+ashby,langchain,AI & research
+ashby,liquid-ai,AI & research
+ashby,lovable,AI & research
+ashby,lumaai,AI & research
+ashby,mem0,AI & research
+ashby,mercor,AI & research
+ashby,midjourney,AI & research
+ashby,modal,AI & research
+ashby,openai,AI & research
+ashby,openrouter,AI & research
+ashby,perplexity,AI & research
+ashby,pika,AI & research
+ashby,pinecone,AI & research
+ashby,poolside,AI & research
+ashby,replit,AI & research
+greenhouse,sambanovasystems,AI & research
+greenhouse,scaleai,AI & research
+ashby,sierra,AI & research
+greenhouse,snorkelai,AI & research
+greenhouse,stabilityai,AI & research
+ashby,suno,AI & research
+greenhouse,togetherai,AI & research
+ashby,vapi,AI & research
+ashby,writer,AI & research
+greenhouse,applovin,Advertising & marketing
+greenhouse,appsflyer,Advertising & marketing
+greenhouse,grey,Advertising & marketing
+greenhouse,liftoff,Advertising & marketing
+greenhouse,moloco,Advertising & marketing
+greenhouse,ogilvy,Advertising & marketing
+greenhouse,pubmatic,Advertising & marketing
+greenhouse,rga,Advertising & marketing
+greenhouse,stackadapt,Advertising & marketing
+greenhouse,taboola,Advertising & marketing
+greenhouse,thetradedesk,Advertising & marketing
+greenhouse,vaynermedia,Advertising & marketing
+greenhouse,wpp,Advertising & marketing
+greenhouse,zetaglobal,Advertising & marketing
+greenhouse,airtable,Business software
+ashby,apollo,Business software
+greenhouse,asana,Business software
+ashby,ashby,Business software
+ashby,attio,Business software
+ashby,betterup,Business software
+greenhouse,braze,Business software
+greenhouse,calendly,Business software
+greenhouse,carta,Business software
+ashby,circle,Business software
+greenhouse,cleo,Business software
+greenhouse,cultureamp,Business software
+greenhouse,dropbox,Business software
+greenhouse,everlaw,Business software
+greenhouse,figma,Business software
+smartrecruiters,Freshworks,Business software
+ashby,gamma,Business software
+greenhouse,greenhouse,Business software
+greenhouse,gusto,Business software
+greenhouse,intercom,Business software
+lever,jobvite,Business software
+ashby,kit,Business software
+greenhouse,klaviyo,Business software
+greenhouse,lattice,Business software
+ashby,linear,Business software
+ashby,mintlify,Business software
+ashby,notion,Business software
+lever,outreach,Business software
+ashby,paraform,Business software
+greenhouse,pendo,Business software
+ashby,plain,Business software
+greenhouse,qualia,Business software
+greenhouse,qualtrics,Business software
+ashby,quora,Business software
+greenhouse,remote,Business software
+ashby,resonance,Business software
+greenhouse,sproutsocial,Business software
+greenhouse,squarespace,Business software
+ashby,webflow,Business software
+greenhouse,workato,Business software
+ashby,workos,Business software
+greenhouse,yext,Business software
+ashby,zapier,Business software
+ashby,airbyte,Cloud & data
+ashby,airops,Cloud & data
+ashby,astronomer,Cloud & data
+ashby,clickhouse,Cloud & data
+greenhouse,cloudflare,Cloud & data
+greenhouse,cockroachlabs,Cloud & data
+greenhouse,databricks,Cloud & data
+greenhouse,datadog,Cloud & data
+greenhouse,dremio,Cloud & data
+greenhouse,elastic,Cloud & data
+greenhouse,fastly,Cloud & data
+greenhouse,fivetran,Cloud & data
+greenhouse,gitlab,Cloud & data
+greenhouse,grafanalabs,Cloud & data
+ashby,hex,Cloud & data
+ashby,materialize,Cloud & data
+greenhouse,mixpanel,Cloud & data
+greenhouse,mongodb,Cloud & data
+ashby,motherduck,Cloud & data
+greenhouse,netlify,Cloud & data
+greenhouse,newrelic,Cloud & data
+lever,palantir,Cloud & data
+ashby,posthog,Cloud & data
+ashby,prefect,Cloud & data
+ashby,railway,Cloud & data
+ashby,render,Cloud & data
+ashby,sentry,Cloud & data
+greenhouse,singlestore,Cloud & data
+ashby,snowflake,Cloud & data
+greenhouse,starburst,Cloud & data
+ashby,supabase,Cloud & data
+ashby,temporal,Cloud & data
+greenhouse,twilio,Cloud & data
+ashby,unstructured,Cloud & data
+greenhouse,vercel,Cloud & data
+ashby,warp,Cloud & data
+ashby,weaviate,Cloud & data
+greenhouse,alphasights,Consulting & professional services
+lever,bounteous,Consulting & professional services
+greenhouse,capco,Consulting & professional services
+greenhouse,hugeinc,Consulting & professional services
+smartrecruiters,InformaGroupPlc,Consulting & professional services
+smartrecruiters,NielsenIQ,Consulting & professional services
+smartrecruiters,RolandBerger,Consulting & professional services
+smartrecruiters,SGS,Consulting & professional services
+ashby,1password,Cybersecurity
+greenhouse,axonius,Cybersecurity
+greenhouse,bugcrowd,Cybersecurity
+smartrecruiters,CheckPointSoftwareTechnologies,Cybersecurity
+ashby,drata,Cybersecurity
+ashby,horizon3ai,Cybersecurity
+greenhouse,huntress,Cybersecurity
+greenhouse,knowbe4,Cybersecurity
+ashby,materialsecurity,Cybersecurity
+greenhouse,netskope,Cybersecurity
+greenhouse,okta,Cybersecurity
+ashby,opal,Cybersecurity
+greenhouse,rubrik,Cybersecurity
+ashby,semgrep,Cybersecurity
+ashby,snyk,Cybersecurity
+ashby,socket,Cybersecurity
+greenhouse,tanium,Cybersecurity
+ashby,vanta,Cybersecurity
+greenhouse,wizinc,Cybersecurity
+greenhouse,zscaler,Cybersecurity
+greenhouse,2u,Education
+lever,brilliant,Education
+greenhouse,codeorg,Education
+greenhouse,duolingo,Education
+greenhouse,generalassembly,Education
+ashby,handshake,Education
+smartrecruiters,HarvardUniversity,Education
+greenhouse,khanacademy,Education
+smartrecruiters,KIPP,Education
+ashby,magicschool,Education
+greenhouse,newsela,Education
+ashby,outschool,Education
+ashby,primer,Education
+greenhouse,udacity,Education
+smartrecruiters,UncommonSchools,Education
+lever,cfsenergy,Energy & environment
+greenhouse,chargepoint,Energy & environment
+ashby,cruxclimate,Energy & environment
+greenhouse,energyhub,Energy & environment
+ashby,formenergy,Energy & environment
+greenhouse,oklo,Energy & environment
+greenhouse,redwoodmaterials,Energy & environment
+smartrecruiters,Veolia,Energy & environment
+ashby,watershed,Energy & environment
+greenhouse,affirm,Finance & payments
+ashby,alchemy,Finance & payments
+ashby,alma,Finance & payments
+lever,anchorage,Finance & payments
+greenhouse,betterment,Finance & payments
+lever,binance,Finance & payments
+greenhouse,block,Finance & payments
+greenhouse,brex,Finance & payments
+greenhouse,chime,Finance & payments
+greenhouse,coinbase,Finance & payments
+ashby,cointracker,Finance & payments
+lever,crypto,Finance & payments
+greenhouse,current,Finance & payments
+smartrecruiters,Experian,Finance & payments
+ashby,flex,Finance & payments
+greenhouse,gemini,Finance & payments
+ashby,kalshi,Finance & payments
+greenhouse,mercury,Finance & payments
+ashby,moderntreasury,Finance & payments
+ashby,monarchmoney,Finance & payments
+greenhouse,payoneer,Finance & payments
+lever,paytm,Finance & payments
+ashby,phantom,Finance & payments
+ashby,plaid,Finance & payments
+ashby,ramp,Finance & payments
+greenhouse,robinhood,Finance & payments
+greenhouse,sofi,Finance & payments
+greenhouse,stripe,Finance & payments
+ashby,uniswap,Finance & payments
+ashby,unit,Finance & payments
+lever,wealthfront,Finance & payments
+ashby,wealthsimple,Finance & payments
+ashby,cocodelivery,Food & delivery
+greenhouse,doordashusa,Food & delivery
+lever,gopuff,Food & delivery
+greenhouse,hellofresh,Food & delivery
+greenhouse,hungryroot,Food & delivery
+greenhouse,instacart,Food & delivery
+greenhouse,misfitsmarket,Food & delivery
+ashby,owner,Food & delivery
+smartrecruiters,RedBull,Food & delivery
+smartrecruiters,ShakeShack,Food & delivery
+greenhouse,slice,Food & delivery
+greenhouse,sweetgreen,Food & delivery
+smartrecruiters,SyngentaGroup,Food & delivery
+smartrecruiters,TheWonderfulCompany,Food & delivery
+greenhouse,thrivemarket,Food & delivery
+greenhouse,toast,Food & delivery
+greenhouse,bungie,Gaming
+lever,dreamgames,Gaming
+greenhouse,epicgames,Gaming
+lever,jamcity,Gaming
+lever,kabam,Gaming
+greenhouse,naughtydog,Gaming
+greenhouse,riotgames,Gaming
+greenhouse,roblox,Gaming
+greenhouse,rockstargames,Gaming
+greenhouse,scopely,Gaming
+greenhouse,navapbc,Government services
+greenhouse,oddball,Government services
+ashby,promise,Government services
+greenhouse,shift5,Government services
+ashby,abridge,Healthcare
+lever,aledade,Healthcare
+greenhouse,betterhelp,Healthcare
+ashby,clairity,Healthcare
+greenhouse,doximity,Healthcare
+ashby,fathom,Healthcare
+greenhouse,flatironhealth,Healthcare
+ashby,headway,Healthcare
+greenhouse,healthie,Healthcare
+smartrecruiters,HealthPartners,Healthcare
+greenhouse,healthverity,Healthcare
+lever,includedhealth,Healthcare
+ashby,knownwell,Healthcare
+lever,lyrahealth,Healthcare
+greenhouse,mavenclinic,Healthcare
+greenhouse,modernhealth,Healthcare
+smartrecruiters,NorthwesternMedicine,Healthcare
+greenhouse,omadahealth,Healthcare
+greenhouse,onemedical,Healthcare
+lever,ro,Healthcare
+ashby,sondermind,Healthcare
+greenhouse,talkspace,Healthcare
+ashby,wheel,Healthcare
+greenhouse,zocdoc,Healthcare
+smartrecruiters,AristaNetworks,Industrial & hardware
+greenhouse,asteralabs,Industrial & hardware
+greenhouse,astranis,Industrial & hardware
+smartrecruiters,AveryDennison,Industrial & hardware
+greenhouse,axon,Industrial & hardware
+smartrecruiters,BoschGroup,Industrial & hardware
+ashby,cerebras,Industrial & hardware
+lever,dexterity,Industrial & hardware
+greenhouse,figureai,Industrial & hardware
+greenhouse,formlabs,Industrial & hardware
+ashby,genesis,Industrial & hardware
+greenhouse,graphcore,Industrial & hardware
+ashby,helsing,Industrial & hardware
+ashby,impulse,Industrial & hardware
+greenhouse,lightmatter,Industrial & hardware
+ashby,physicalintelligence,Industrial & hardware
+greenhouse,planetlabs,Industrial & hardware
+greenhouse,purestorage,Industrial & hardware
+smartrecruiters,RenesasElectronics,Industrial & hardware
+greenhouse,rocketlab,Industrial & hardware
+greenhouse,samsungsemiconductor,Industrial & hardware
+ashby,skydio,Industrial & hardware
+greenhouse,spacex,Industrial & hardware
+greenhouse,tenstorrent,Industrial & hardware
+greenhouse,vast,Industrial & hardware
+greenhouse,verkada,Industrial & hardware
+smartrecruiters,WesternDigital,Industrial & hardware
+greenhouse,coalition,Insurance
+greenhouse,ethoslife,Insurance
+greenhouse,pieinsurance,Insurance
+greenhouse,akunacapital,Investment & trading
+greenhouse,financialtechnologypartners,Investment & trading
+greenhouse,flowtraders,Investment & trading
+greenhouse,imc,Investment & trading
+greenhouse,janestreet,Investment & trading
+greenhouse,jumptrading,Investment & trading
+greenhouse,pdtpartners,Investment & trading
+greenhouse,point72,Investment & trading
+greenhouse,schonfeld,Investment & trading
+greenhouse,towerresearchcapital,Investment & trading
+greenhouse,virtu,Investment & trading
+ashby,ycombinator,Investment & trading
+smartrecruiters,AbbVie,Life sciences
+greenhouse,abcellera,Life sciences
+greenhouse,adaptivebiotechnologies,Life sciences
+greenhouse,altoslabs,Life sciences
+greenhouse,beamtherapeutics,Life sciences
+ashby,benchling,Life sciences
+smartrecruiters,Eurofins,Life sciences
+ashby,formationbio,Life sciences
+greenhouse,generatebiomedicines,Life sciences
+greenhouse,ginkgobioworks,Life sciences
+ashby,insitro,Life sciences
+smartrecruiters,Intuitive,Life sciences
+greenhouse,natera,Life sciences
+ashby,owkin,Life sciences
+greenhouse,twistbioscience,Life sciences
+greenhouse,axios,Media & entertainment
+greenhouse,buzzfeed,Media & entertainment
+greenhouse,discord,Media & entertainment
+greenhouse,fanduel,Media & entertainment
+greenhouse,insider,Media & entertainment
+lever,matchgroup,Media & entertainment
+smartrecruiters,NBCUniversal3,Media & entertainment
+ashby,patreon,Media & entertainment
+greenhouse,pinterest,Media & entertainment
+greenhouse,reddit,Media & entertainment
+greenhouse,roku,Media & entertainment
+greenhouse,seatgeek,Media & entertainment
+ashby,substack,Media & entertainment
+lever,theathletic,Media & entertainment
+greenhouse,twitch,Media & entertainment
+smartrecruiters,UniversalMusicGroup,Media & entertainment
+greenhouse,voxmedia,Media & entertainment
+lever,wattpad,Media & entertainment
+smartrecruiters,Continental,Mobility & logistics
+smartrecruiters,Expeditors,Mobility & logistics
+greenhouse,flexe,Mobility & logistics
+greenhouse,flexport,Mobility & logistics
+greenhouse,lucidmotors,Mobility & logistics
+greenhouse,lyft,Mobility & logistics
+greenhouse,maymobility,Mobility & logistics
+greenhouse,motional,Mobility & logistics
+greenhouse,motive,Mobility & logistics
+greenhouse,nuro,Mobility & logistics
+greenhouse,project44,Mobility & logistics
+greenhouse,samsara,Mobility & logistics
+smartrecruiters,SIXT,Mobility & logistics
+greenhouse,stackav,Mobility & logistics
+greenhouse,torcrobotics,Mobility & logistics
+ashby,vector,Mobility & logistics
+lever,waabi,Mobility & logistics
+greenhouse,waymo,Mobility & logistics
+lever,weride,Mobility & logistics
+lever,zoox,Mobility & logistics
+smartrecruiters,AECOM2,Property & construction
+ashby,higharc,Property & construction
+ashby,permitflow,Property & construction
+greenhouse,roofstock,Property & construction
+smartrecruiters,TurnerTownsend,Property & construction
+smartrecruiters,CityOfNewYork,Public administration
+smartrecruiters,CityOfPhiladelphia,Public administration
+smartrecruiters,CityOfSanAntonio,Public administration
+greenhouse,aclu,Public interest & nonprofit
+lever,charitywater,Public interest & nonprofit
+greenhouse,codeforamerica,Public interest & nonprofit
+greenhouse,donorschoose,Public interest & nonprofit
+greenhouse,givedirectly,Public interest & nonprofit
+greenhouse,givewell,Public interest & nonprofit
+greenhouse,mozilla,Public interest & nonprofit
+greenhouse,wikimedia,Public interest & nonprofit
+lever,alltrails,Retail & consumer
+ashby,archive,Retail & consumer
+greenhouse,brilliantearth,Retail & consumer
+greenhouse,carvana,Retail & consumer
+greenhouse,everlane,Retail & consumer
+greenhouse,faire,Retail & consumer
+greenhouse,glossier,Retail & consumer
+ashby,goody,Retail & consumer
+greenhouse,goop,Retail & consumer
+greenhouse,harrys,Retail & consumer
+smartrecruiters,HMGroup,Retail & consumer
+greenhouse,peloton,Retail & consumer
+greenhouse,renttherunway,Retail & consumer
+greenhouse,stitchfix,Retail & consumer
+smartrecruiters,Wayfair,Retail & consumer
+ashby,whoop,Retail & consumer
+smartrecruiters,AccorHotel,Travel & hospitality
+greenhouse,airbnb,Travel & hospitality
+ashby,hopper,Travel & hospitality
+greenhouse,opentable,Travel & hospitality
+greenhouse,tripactions,Travel & hospitality
+greenhouse,tripadvisor,Travel & hospitality
+greenhouse,trivago,Travel & hospitality
