@@ -1,17 +1,18 @@
 # Data Science Role Evolution
 
-**How are employers naming data science work, and which skills do they ask for?** Role Atlas finds analytical work in US job descriptions across occupations. It reads the job title only after a listing qualifies.
+**How many open jobs involve data science, what do employers call them and which skills do they ask for?** Role Atlas finds analytical work in US job descriptions across occupations. It reads the job title only after a listing qualifies.
 
 [Latest Atlas report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive HTML](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Method](ATLAS.md) · [Collection runs](https://github.com/Alexmmarin94/data-science-role-evolution/actions/workflows/collect.yml)
 
 ## Explore the dashboard
 
-Save the HTML file and open it in a browser, or launch the English Streamlit app for the latest public series. No API key or private archive is needed.
+[Open Role Atlas on Streamlit](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/), save the interactive HTML or run the dashboard locally. No API key or private archive is needed.
 
 ```bash
 uv run --locked --extra dashboard streamlit run app/streamlit_app.py
 ```
 
+- Follow **Open jobs over time** across all titles on the same hiring boards. Expand **Daily counts** for the original counts across all reporting boards. Each listing counts once per observation while open.
 - Trace responsibilities such as modeling, product analysis and dashboard maintenance to the names used in job ads. Expand the full title list to see counts and shares.
 - Follow requested skills, preferences and changes in job titles on common hiring boards. A single date establishes a baseline. The same listing can recur across days.
 - Use **Junior** to see explicitly marked entry-level openings. Export daily statistics for the selected group as CSV.
@@ -45,14 +46,18 @@ The local dataset stays under the ignored `data/` directory. Keep it private and
 import duckdb
 
 with duckdb.connect("data/observatory.duckdb", read_only=True) as db:
-    print(db.sql("""
+    print(
+        db.sql("""
         SELECT observed_at[:10] AS day, role, count(*) AS ads
         FROM candidates GROUP BY day, role ORDER BY day, ads DESC
-    """))
-    print(db.sql("""
+    """)
+    )
+    print(
+        db.sql("""
         SELECT board, title, first_seen_at, last_seen_at, versions
         FROM jobs ORDER BY first_seen_at DESC LIMIT 10
-    """))
+    """)
+    )
 ```
 
 `observations` keeps unique board and posting IDs per day. The `jobs` view tracks first and last observations and content changes for each ID. `candidates` includes canonical US ads with a matching title or at least one tracked activity. A missing feed never establishes that an ad closed.

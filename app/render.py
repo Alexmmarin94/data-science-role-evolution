@@ -9,17 +9,40 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 
 
+def check_observed(day, panel):
+    observed = day["observed"]
+    if (
+        set(observed) != {"boards", "text", "all", "junior"}
+        or any(type(v) is not int for v in observed.values())
+        or observed["boards"] < panel
+    ):
+        raise ValueError("Invalid reporting board counts")
+    extra = observed["text"] - day["text"]
+    if observed["boards"] == panel and extra != 0:
+        raise ValueError("Inconsistent coverage for identical boards")
+    extra_junior = observed["junior"] - day["junior"]["n"]
+    extra_all = observed["all"] - day["all"]["n"]
+    if not 0 <= extra_junior <= extra_all <= extra:
+        raise ValueError("Inconsistent totals outside common boards")
+
+
 def checked(series):
     """External data can only supply ISO dates, counters and plain chart labels."""
     if series["version"] != 1 or not series["days"] or type(series["panel"]) is not int:
         raise ValueError("Invalid timeline")
+    if series["panel"] < 1:
+        raise ValueError("Empty panel")
     previous = ""
     for day in series["days"]:
         stamp = day["date"]
         if stamp <= previous or date.fromisoformat(stamp).isoformat() != stamp:
             raise ValueError("Expected distinct chronological days")
         previous = stamp
-        if not (type(day["text"]) is int and type(day["active"]) is int):
+        if not (
+            type(day["text"]) is int
+            and type(day["active"]) is int
+            and 0 <= day["active"] <= series["panel"]
+        ):
             raise ValueError("Invalid coverage")
         for level in ("all", "junior"):
             g = day[level]
@@ -38,6 +61,8 @@ def checked(series):
                 g["areas"].values()
             ):
                 raise ValueError("Inconsistent totals")
+        if "observed" in day:
+            check_observed(day, series["panel"])
     return series
 
 

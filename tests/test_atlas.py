@@ -174,6 +174,9 @@ def test_shared_boards_only_and_no_fake_dates():
     b["boards"]["ashby/new"] = deepcopy(a["boards"][BOARD])
     actual = series([b, a])
     assert [day["all"]["n"] for day in actual["days"]] == [1, 1]
+    assert [day["observed"]["all"] for day in actual["days"]] == [1, 2]
+    assert [day["observed"]["boards"] for day in actual["days"]] == [1, 2]
+    assert checked(actual) == actual
     assert actual["panel"] == 1
     assert len(series([a])["days"]) == 1
     with pytest.raises(ValueError):
@@ -187,11 +190,50 @@ def test_shared_boards_only_and_no_fake_dates():
         series([a, b])
 
 
+def test_daily_volume_preserves_zero_gaps_and_original_coverage():
+    a, _ = example(title="Junior Product Analyst")
+    b, _ = example("2026-12-28", title="Data Scientist")
+    c, _ = example("2026-12-29")
+    a["boards"]["ashby/missing"] = deepcopy(a["boards"][BOARD])
+    c["boards"][BOARD]["all"] = deepcopy(c["boards"][BOARD]["junior"])
+    days = checked(series([c, a, b]))["days"]
+    assert [d["date"] for d in days] == [DAY, "2026-12-28", "2026-12-29"]
+    assert [d["all"]["n"] for d in days] == [1, 1, 0]
+    assert [d["junior"]["n"] for d in days] == [1, 0, 0]
+    assert days[0]["observed"] == {"boards": 2, "text": 4, "all": 2, "junior": 2}
+    assert days[2]["observed"]["all"] == 0
+    assert [d["text"] for d in days] == [2, 2, 2]
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        {"boards": 0},
+        {"all": 0},
+        {"junior": 1},
+        {"all": True},
+        {"text": 3},
+        {"boards": 2, "text": 4, "all": 2, "junior": 2},
+        {"id": "secret"},
+    ],
+)
+def test_reject_inconsistent_daily_volume(damage):
+    a, _ = example()
+    timeline = series([a])
+    timeline["days"][0]["observed"].update(damage)
+    with pytest.raises(ValueError):
+        checked(timeline)
+
+
 def test_app_validates_and_exports_only_counts():
     saved = json.loads(Path("app/baseline.json").read_text())
     page = offline(saved)
     assert "drawAtlas(" in page and "Junior" in page and "Data science" in page
     assert "secret-1" not in page
+    assert "Open jobs over time" in page
+    # The previously deployed feed did not include full-coverage counts.
+    del saved["days"][0]["observed"]
+    checked(saved)
     saved["days"][0]["all"]["titles"]["<img src=x>"] = 1
     with pytest.raises(ValueError):
         checked(saved)

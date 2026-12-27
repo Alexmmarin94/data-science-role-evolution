@@ -81,11 +81,18 @@ def series(reports):
     check(common)
     days = []
     for report in ordered:
+        # Keep the original total even when a later outage shrinks the panel.
+        observed = report["boards"].values()
         boards = [report["boards"][b] for b in sorted(common)]
         day = {
             "date": report["date"],
             "text": sum(b["text"] for b in boards),
             "active": sum(bool(b["text"]) for b in boards),
+            "observed": {
+                "boards": len(observed),
+                "text": sum(b["text"] for b in observed),
+                **{level: sum(b[level]["n"] for b in observed) for level in LEVELS},
+            },
         }
         for level in LEVELS:
             total = empty()
@@ -144,9 +151,22 @@ def publish(data, day, destination):
     lines = [
         "# Data Science Atlas · " + latest["date"],
         "",
-        f"**{group['n']:,}** listings matched data science work among {latest['text']:,} descriptions from {latest['active']:,} US hiring boards. Titles are read after selection. The series starts on {timeline['days'][0]['date']}.",
+        f"**{group['n']:,}** open listings matched data science work among {latest['text']:,} descriptions from {latest['active']:,} US hiring boards. Titles are read after selection.",
         "",
-        "[Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Time series](series.json) · [Method](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md)",
+        "[Open Role Atlas](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Time series](series.json) · [Method](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md)",
+        "",
+        "## Open jobs over time",
+        "",
+        f"Compare the same {timeline['panel']:,} boards across dates. Each ad counts once on each date it remains open. The last column also includes boards that only responded on some dates.",
+        "",
+        "| Date (UTC) | Open jobs on common boards | Open jobs on all reporting boards |",
+        "|---|---:|---:|",
+        *(
+            f"| {d['date']} | {d['all']['n']:,} | {d['observed']['all']:,} |"
+            for d in reversed(timeline["days"])
+        ),
+        "",
+        "## Latest titles",
         "",
         "| Normalized title | Listings | Share |",
         "|---|---:|---:|",

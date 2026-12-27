@@ -2,7 +2,7 @@
 
 [Latest counts](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Daily series](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json)
 
-**Which titles do employers use for work traditionally done by data scientists? How do the qualifications for that work change?** We follow one set of responsibilities across all occupations. Select a responsibility on the flow chart to see its titles. On a phone, expand a title to see the associated responsibilities. The optional Junior view uses the same work criteria.
+**How many open jobs involve work traditionally done by data scientists? How do their titles and qualifications change?** We follow one set of responsibilities across all occupations. Select a responsibility on the flow chart to see its titles. On a phone, expand a title to see the associated responsibilities. The optional Junior view uses the same work criteria.
 
 ## How a listing enters the sample
 
@@ -20,7 +20,15 @@ Each title counts once per listing. Each responsibility counts at most once per 
 
 Requested skills combine explicit requirements with other qualifications, including alternatives. Preferred-only skills are shown separately. Work-only and incidental mentions contribute nothing to requested skill counts. The selection criteria favor measurable analytical tools and can affect their apparent prevalence. The vocabulary and English-language heuristics can omit jobs or include adjacent work. The classifier is exploratory and has no independent whole-ad accuracy estimate.
 
-Each UTC date measures open listings. Compare shares over time on a common panel of boards with successful responses on every included date, using compatible collection and Atlas versions. The series recalculates past shares on that panel as coverage changes. The daily board files keep the original coverage. A board can respond with zero postings. A new employer mix can still affect results. A job that stays open can appear on many dates.
+### Open jobs over time
+
+Each UTC observation counts open listings involving data science across all titles, including unrecognized names. A listing open on Monday and Tuesday contributes one to each count. Adding the two counts would double-count that listing. A change of ten jobs means a net increase of ten open listings. The number of newly published listings cannot be inferred from this difference.
+
+The chart and headline use the same hiring boards on every date. Only compatible collection and Atlas versions are included. When a board fails to respond, the chart recalculates all dates on the remaining common boards. **Daily counts** also shows the original total for every successful board on each date. A successful response may contain zero jobs. Only boards with descriptions contribute to the description count.
+
+The first date establishes the baseline. From the second observation, hover, tap or use the arrow keys to see the total and its change from the first date. Percentage change is omitted when the initial count is zero. Gaps in collection break the line. Counts remain visible even for small samples.
+
+### Changes in titles and skills
 
 The dashboard shows the latest shares and percentage point changes from the first comparable observation. Trend lines use actual observation dates and independent scales. Changes are hidden when either endpoint has fewer than 20 matching jobs. An intermediate observation below that threshold breaks the line. A single date establishes a baseline. Shifts in shares cannot show that a particular employer renamed or replaced a job.
 
@@ -38,4 +46,6 @@ uv sync --locked --extra semantic --extra dashboard
 
 The publication step verifies the original daily report, board coverage, known labels, sums, junior subset, task-to-title links and skill counts. The history branch holds the daily board aggregates in `atlas/YYYY-MM-DD.json`, along with the compact timeline, summary and self-contained HTML. Change the Atlas version when selection rules, upstream semantic definitions, title labels or seniority definitions change.
 
-The Streamlit app only needs [its dependencies](app/requirements.txt) and public aggregates. It caches the public timeline for 15 minutes and refreshes an open session every 30 minutes. On a network or validation error it identifies the dated fallback bundled with the app. The offline HTML contains a snapshot of the same interface. Its CSV export contains aggregate counts for the selected level. Zero counts are omitted.
+The [Streamlit app](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/) only needs [its dependencies](app/requirements.txt) and public aggregates. It caches the public timeline for 15 minutes and refreshes an open session every 30 minutes. On a network or validation error it identifies the dated fallback bundled with the app. The offline HTML contains a snapshot of the same interface.
+
+In the CSV, filter to `measure = volume` for exactly one row per observed date in the selected level, including zero counts. `jobs` gives the total on `common_boards`. `all_reporting_jobs` gives the original total on `reporting_boards`. The remaining rows describe titles, responsibilities and skills as shares of matched jobs on the common boards. Those rows omit zero counts.
