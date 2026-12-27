@@ -1,6 +1,6 @@
-# Data Science Atlas · 2026-12-26
+# Data Science Atlas · 2026-12-27
 
-**1,035** open listings matched data science work among 25,881 descriptions from 353 US hiring boards. Titles are read after selection.
+**1,035** open listings matched data science work among 25,886 descriptions from 353 US hiring boards. Titles are read after selection.
 
 [Open Role Atlas](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Time series](series.json) · [Method](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md)
 
@@ -10,6 +10,7 @@ Compare the same 369 boards across dates. Each ad counts once on each date it re
 
 | Date (UTC) | Open jobs on common boards | Open jobs on all reporting boards |
 |---|---:|---:|
+| 2026-12-27 | 1,035 | 1,035 |
 | 2026-12-26 | 1,035 | 1,035 |
 
 ## Latest titles

@@ -1,10 +1,10 @@
-# US job postings · 2026-12-26
+# US job postings · 2026-12-27
 
-**39,666 ads** across **391 hiring boards** and **24 sectors**. 407/407 boards responded successfully.
+**39,671 ads** across **391 hiring boards** and **24 sectors**. 407/407 boards responded successfully.
 
-1,510 ads matched a role family by title. Another 938 ads mentioned a tracked activity under a different title. These are leads for review.
+1,510 ads matched a role family by title. Another 939 ads mentioned a tracked activity under a different title. These are leads for review.
 
-[Data Science Atlas](atlas/) · [Text signals](semantic/) · [Download counts by board and role](2026-12-26.json) · [Methods and code](https://github.com/Alexmmarin94/data-science-role-evolution/tree/main)
+[Data Science Atlas](atlas/) · [Text signals](semantic/) · [Download counts by board and role](2026-12-27.json) · [Methods and code](https://github.com/Alexmmarin94/data-science-role-evolution/tree/main)
 
 ## Title families
 
@@ -26,15 +26,15 @@
 
 | Sector | Boards with US ads | US ads | Title matches |
 |---|---:|---:|---:|
-| Industrial & hardware | 27 | 7,023 | 141 |
-| AI & research | 40 | 3,337 | 231 |
+| Industrial & hardware | 27 | 7,022 | 141 |
+| AI & research | 40 | 3,343 | 231 |
 | Property & construction | 5 | 2,952 | 7 |
 | Life sciences | 15 | 2,753 | 104 |
-| Healthcare | 24 | 2,730 | 40 |
-| Cloud & data | 35 | 2,442 | 81 |
+| Healthcare | 24 | 2,729 | 40 |
+| Cloud & data | 35 | 2,441 | 81 |
 | Food & delivery | 15 | 2,378 | 54 |
-| Retail & consumer | 16 | 2,318 | 40 |
-| Mobility & logistics | 18 | 2,059 | 164 |
+| Retail & consumer | 16 | 2,316 | 40 |
+| Mobility & logistics | 18 | 2,062 | 164 |
 | Public administration | 3 | 1,984 | 30 |
 | Finance & payments | 28 | 1,819 | 108 |
 | Business software | 42 | 1,393 | 82 |
@@ -45,7 +45,7 @@
 | Travel & hospitality | 5 | 695 | 28 |
 | Gaming | 9 | 443 | 54 |
 | Advertising & marketing | 14 | 410 | 44 |
-| Consulting & professional services | 8 | 401 | 12 |
+| Consulting & professional services | 8 | 402 | 12 |
 | Investment & trading | 12 | 399 | 105 |
 | Insurance | 3 | 80 | 7 |
 | Public interest & nonprofit | 6 | 43 | 3 |
@@ -53,6 +53,6 @@
 
 ## Reading the numbers
 
-Of the 39,666 US ads, 26,047 had text for analysis. SmartRecruiters text is requested only for matching titles. A mention may be optional or incidental.
+Of the 39,671 US ads, 26,052 had text for analysis. SmartRecruiters text is requested only for matching titles. A mention may be optional or incidental.
 
 These are open listings in a selected panel. An ad can appear on multiple days. Compare common boards and method versions across dates. Avoid summing days or extrapolating to national hiring.
