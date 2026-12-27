@@ -5,7 +5,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from app.render import checked, offline
+from app.render import offline
+from app.trend_data import checked
 from observatory.atlas import series, validate
 from observatory.cohort import classify_ads, is_junior, occupation, responsibilities
 
@@ -240,3 +241,94 @@ def test_app_validates_and_exports_only_counts():
     saved["days"][0]["all"]["titles"]["<img src=x>"] = 1
     with pytest.raises(ValueError):
         checked(saved)
+
+
+@pytest.mark.parametrize(
+    "term",
+    [
+        "A/B testing",
+        "A/B tests",
+        "A/B experiment",
+        "experimentation A/B",
+        "A/B experimentation",
+        "AB testing",
+        "split-test",
+        "A/B/n experiments",
+        "A–B testing",
+    ],
+)
+def test_named_tests_roll_up_once(term):
+    from observatory.concepts import concepts
+
+    assert concepts("Required skills: " + term, {}) == {
+        "A/B testing": "required",
+        "Experimentation": "required",
+    }
+
+
+def test_umbrella_terms_and_reporting_contexts():
+    from observatory.concepts import concepts
+    from observatory.semantic.language import extract
+
+    text = (
+        "Responsibilities: Run randomized controlled trials. "
+        "Required skills: Experimentation. "
+        "Preferred skills: A/B tests and split tests."
+    )
+    old_skills = extract(text)[0]
+    assert concepts(text, old_skills) == {
+        "Experimental design": "work",
+        "Experimentation": "required",
+        "A/B testing": "preferred",
+    }
+    assert old_skills == {"A/B testing": "preferred"}
+    assert concepts("Experimentation", {}) == {"Experimentation": "mention"}
+    assert not concepts(
+        "Experimental psychology. Root cause analysis. AP invoices.", {}
+    )
+    assert not concepts("No experience required for the hiring process with ML.", {})
+
+
+@pytest.mark.parametrize(
+    "term",
+    [
+        "difference-in-differences",
+        "instrumental variables",
+        "regression discontinuity",
+        "propensity score matching",
+        "causal modelling",
+    ],
+)
+def test_named_causal_methods(term):
+    from observatory.concepts import concepts
+
+    assert concepts("Experience with " + term, {}) == {
+        "Causal inference": "qualification"
+    }
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"inferred": {"SQL": 1}},
+        {"inferred": {"LLMs": 1}, "mentions": {"LLMs": 1, "SQL": 1, "R": 1}},
+        {"mentions": {"SQL": 1, "R": 1, "A/B testing": 1}},
+        {"mentions": {}},
+    ],
+)
+def test_validated_counts_must_be_disjoint_and_consistent(bad):
+    report, coverage = example()
+    report["boards"][BOARD]["all"].update(bad)
+    with pytest.raises(ValueError):
+        validate(report, coverage)
+    with pytest.raises(ValueError):
+        checked(series([report]))
+
+
+def test_reporting_versions_and_semantic_vocabulary_agree():
+    from app import trend_data
+    from observatory.cohort import VERSION
+    from observatory.topics import TOPICS
+
+    assert trend_data.VERSION == VERSION
+    assert trend_data.MODELED == TOPICS.keys()

@@ -9,9 +9,11 @@ from pathlib import Path
 import httpx
 
 from .cohort import OCCUPATIONS, OTHER, VERSION, occupation, responsibilities
+from .concepts import TERMS, concepts
 from .normalize import clean, strip_html
-from .semantic.language import SKILLS, extract
+from .semantic.language import extract
 from .signals import without_templates
+from .topics import candidates, infer
 
 ORIGIN = "https://data.usajobs.gov"
 CODES = ("1515", "1530", "1560")
@@ -145,18 +147,20 @@ def summarize(ads, year, encoder):
             for (title, _), text in zip(group, cleaned, strict=True)
         )
     scores = classify({pair for _, _, _, pairs in rows for pair in pairs}, encoder)
-    titles, requested = Counter(), Counter()
+    titles, requested, mentions = Counter(), Counter(), Counter()
+    pending = []
     for title, text, skills, pairs in rows:
         duties = {task for task, t in pairs if accepted(task, t, scores[task, t])}
         if responsibilities(text, duties, skills):
             titles[occupation(title)] += 1
+            skills = concepts(text, skills)
+            mentions.update(skills.keys())
+            pending.append(list(candidates(text, skills)))
             requested.update(
                 k for k, c in skills.items() if c in ("required", "qualification")
             )
-    if (
-        not titles.keys() <= set(OCCUPATIONS) | {OTHER}
-        or not requested.keys() <= SKILLS.keys()
-    ):
+    inferred = Counter(topic for group in infer(pending, encoder) for topic in group)
+    if not titles.keys() <= set(OCCUPATIONS) | {OTHER} or not mentions.keys() <= TERMS:
         raise ValueError("Unrecognized dimension")
     return {
         "year": year,
@@ -165,12 +169,14 @@ def summarize(ads, year, encoder):
         "unique": len(rows),
         "n": titles.total(),
         "titles": titles,
+        "mentions": mentions,
+        "inferred": inferred,
         "requested": requested,
     }
 
 
 def main():
-    from app.federal_reference import check_federal
+    from app.trend_data import check_federal
 
     from .semantic.encoder import Encoder
 

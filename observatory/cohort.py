@@ -5,9 +5,11 @@ from collections import Counter, defaultdict
 
 import polars as pl
 
+from .concepts import concepts
 from .signals import without_templates
+from .topics import candidates, infer
 
-VERSION = 1
+VERSION = 2
 SOURCES = {"greenhouse", "lever", "ashby"}
 LEVELS = ("all", "junior")
 
@@ -214,6 +216,8 @@ def empty():
         "titles": Counter(),
         "areas": Counter(),
         "links": Counter(),
+        "mentions": Counter(),
+        "inferred": Counter(),
         "requested": Counter(),
         "preferred": Counter(),
     }
@@ -224,6 +228,7 @@ def record(group, label, areas, skills):
     group["titles"][label] += 1
     group["areas"].update(areas)
     group["links"].update(f"{area}|{label}" for area in areas)
+    group["mentions"].update(skills.keys())
     for skill, kind in skills.items():
         if kind in ("required", "qualification"):
             group["requested"][skill] += 1
@@ -239,7 +244,7 @@ def eligible(coverage):
     }
 
 
-def classify_ads(frame, evidence, skill_rows, coverage):
+def classify_ads(frame, evidence, skill_rows, coverage, encoder=None):
     """Join only on source and job ID. Never reuse the old family column."""
     counts = eligible(coverage)
     boards = {
@@ -265,6 +270,7 @@ def classify_ads(frame, evidence, skill_rows, coverage):
     )
     if Counter(selected["board"]) != Counter(counts):
         raise ValueError("Text coverage does not match the capture")
+    pending = []
     for group in selected.select(
         "board", "job_id", "description", "title"
     ).partition_by("board"):
@@ -275,14 +281,26 @@ def classify_ads(frame, evidence, skill_rows, coverage):
             labels = skills[b, i]
             areas = responsibilities(text, duties[b, i], labels)
             if areas:
+                labels = concepts(text, labels)
                 name = occupation(title)
                 record(boards[b]["all"], name, areas, labels)
-                if is_junior(title):
+                junior = is_junior(title)
+                if junior:
                     record(boards[b]["junior"], name, areas, labels)
+                if encoder is not None:
+                    pending.append((b, junior, list(candidates(text, labels))))
+    if pending:
+        matches = infer([pairs for _, _, pairs in pending], encoder)
+        for (board, junior, _), topics in zip(pending, matches, strict=True):
+            boards[board]["all"]["inferred"].update(topics)
+            if junior:
+                boards[board]["junior"]["inferred"].update(topics)
     return {"date": coverage["date"], "version": VERSION, "boards": boards}
 
 
 def extract_day(data, coverage):
+    from .semantic.encoder import Encoder
+
     day = coverage["date"]
     return classify_ads(
         pl.read_parquet(
@@ -292,4 +310,5 @@ def extract_day(data, coverage):
         pl.read_parquet(data / "semantic" / f"{day}.evidence.parquet"),
         pl.read_parquet(data / "semantic" / f"{day}.skills.parquet"),
         coverage,
+        encoder=Encoder(data / "minilm"),
     )

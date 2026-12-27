@@ -179,56 +179,156 @@ function drawAtlas(root, db) {
     show(last);
   }
 
+  // Only unnamed cases can be added by the model.
+  const semanticTopics=["Experimentation","Machine learning","LLMs","Causal inference"];
+  const count=(row,field,name)=>field==="topics"
+    ? (row.mentions[name]||0)+(row.inferred[name]||0) : row[field][name]||0;
+  function dailySeries(key,k){
+    const t0=Date.parse(first.date), span=Date.parse(latest.date)-t0;
+    const pts=db.days.map(d=>{
+      const g=d[level], time=Date.parse(d.date);
+      return {time,x:100*(time-t0)/span,y:g.n<20?null:100*count(g,key,k)/g.n};
+    });
+    const max=Math.max(1,...pts.map(p=>p.y));
+    const line=pts.map(({time,x,y},i)=>{
+      if(y===null)return "";
+      const join=i && pts[i-1].y!==null && time-pts[i-1].time===86400000;
+      return (join?"L":"M")+x+","+(26-y/max*22);
+    }).join(" ");
+    const start=pts[0].y,end=pts.at(-1).y;
+    return {k,line,start,end,diff:end-start};
+  }
+  const definitions={
+    "Experimentation":"Includes “experimentation” on its own, A/B and split tests, experimental design and controlled trials. The model also looks for related work, such as comparing outcomes for treatment and control groups.",
+    "A/B testing":"Includes A/B tests, A/B experiments, split tests and variants such as “experimentation A/B”. A general mention of experimentation alone only counts in the broader topic.",
+    "Experimental design":"Includes experimental design, design of experiments, controlled experiments and randomized trials.",
+    "Causal inference":"Includes causal analysis, difference-in-differences, instrumental variables, synthetic controls, propensity score matching and regression discontinuity. The model also looks for descriptions of treatment effects and incremental lift.",
+    "Machine learning":"Includes “ML”, machine learning and deep learning. The model also looks for work such as training predictive models with gradient boosting.",
+    "LLMs":"Includes LLM, LLMs and large language models. The model also looks for work such as fine-tuning a transformer for text generation.",
+    "Generative AI":"Includes generative AI, generative artificial intelligence and GenAI.",
+    "SQL":"Includes SQL, T-SQL, PostgreSQL and MySQL.",
+    "Statistics":"Includes statistics, statistical models, statistical analysis and statistical methods.",
+    "Retrieval augmented generation":"Includes retrieval-augmented generation and RAG.",
+    "Natural language processing":"Includes natural language processing and NLP."
+  };
+
   function drawArchive(){
     if(!db.federal||level!=="all")return;
-    const target=document.createElement("div");
-    el("results").appendChild(target);
-    const years=db.federal.years;
-    const options=(key,label)=>{
-      const terms=new Set([...years,latest.all].flatMap(d=>Object.keys(d[key])));
-      terms.delete("Other titles");
-      return '<optgroup label="'+label+'">'+[...terms].sort().map(term=>
-        '<option value="'+key+'|'+term+'">'+term+'</option>').join("")+'</optgroup>';
-    };
-    target.innerHTML='<section class="box archive">'+
-      '<div class="row between archivehead"><div><h2>Before daily tracking</h2>'+
-      '<p class="sub">Choose a requested skill or job title to see its share of matching US federal postings.</p></div>'+
-      '<select aria-label="Requested skill or job title" id="atterm">'+options("requested","Requested skills")+options("titles","Job titles")+'</select></div>'+
-      '<div class="epochs"><div class="earlier"><div class="smallcaps">USAJOBS · Annual postings</div>'+
-      '<div id="atannual" class="annual"></div></div>'+
-      '<div class="current"><div class="smallcaps">Role Atlas · Open jobs</div>'+
-      '<div class="cut">Daily tracking began '+date(first.date)+'</div><div id="attoday"></div></div></div>'+
-      '<p class="sub">* 2026 covers January through November. USAJOBS includes federal ads opened each year in data science, statistics and operations research. The dashed line marks a change of source. Role Atlas measures open jobs across employers. A difference across the line cannot establish a market trend.</p>'+
+    const target=document.createElement("section");
+    target.className="box archive";
+    el("results").insertBefore(target,root.querySelector(".lists"));
+    const years=db.federal.years, groups=[...years,latest.all];
+    const names=key=>[...new Set(groups.flatMap(g=>Object.keys(g[key])))].filter(k=>k!=="Other titles");
+    const skills=[...new Set([...semanticTopics,"A/B testing","Experimental design","Generative AI",...names("mentions")])];
+    const titles=names("titles");
+    const categories={topics:"Topics",requested:"Qualifications",titles:"Job titles"};
+    let mode="topics", expanded=false, selected="";
+    target.innerHTML='<div class="row between archivehead"><h2>Skills &amp; titles over time</h2>'+
+      '<div class="switch" role="group" aria-label="Measure">'+Object.entries(categories).map(([id,label])=>
+        '<button data-mode="'+id+'">'+label+'</button>').join("")+'</div></div>'+
+      '<div class="row between controls"><p id="atscope" class="sub"></p>'+
+      '<label id="atinference"><input type="checkbox" id="atai" checked> Include AI estimates</label>'+
+      '<input type="search" id="atsearch" aria-label="Filter rows" placeholder="Find a topic"></div>'+
+      '<div class="origins"><span>'+dot("#088984")+'USAJOBS · New federal postings by year</span>'+
+      '<span>'+dot("#6551d9")+'Role Atlas · Open jobs on '+date(latest.date)+'</span></div>'+
+      '<div class="matrix years"><span>Select a row for counts</span><span>Federal trend</span>'+
+      years.map(r=>'<span>'+r.year+(r===years.at(-1)?"*":"")+'<small>n='+fmt(r.n)+'</small></span>').join("")+
+      '<span class="live">Latest<small>n='+fmt(latest.all.n)+'</small></span></div>'+
+      '<div id="atmatrix"></div><button class="link" id="atshow"></button>'+
+      '<p class="sub caveat">* January–November 2026. Each line uses its own scale. The small 2025 sample makes its percentages less stable. Zero means no matches in the selected ads.</p>'+
+      '<p class="sub">The dashed line marks a change of source. Daily tracking began '+date(first.date)+'. A difference between federal postings and open jobs across employers cannot establish a trend.</p>'+
       '<div class="row between sources"><a href="https://developer.usajobs.gov/api-reference/get-api-announcementtext" target="_blank" rel="noopener">USAJOBS archive</a>'+
-      '<button class="link" id="atpastcsv">Download annual counts ↓</button></div></section>';
-    const select=el("term");
-    select.value="requested|Machine learning";
-    function render(){
-      const [key,name]=select.value.split("|");
-      const values=years.map(row=>row[key][name]||0);
-      const peak=Math.max(0.01,...years.map((row,i)=>values[i]/row.n));
-      const label=key==="requested"?"Requested skill":"Job title";
-      el("annual").setAttribute("role","group");
-      el("annual").setAttribute("aria-label",label+" · "+name);
-      el("annual").innerHTML=years.map((row,i)=>{
-        const n=values[i];
-        return '<div class="period"><div class="column"><span style="height:'+100*n/row.n/peak+'%"><b>'+pct(n,row.n)+'</b></span></div>'+
-          '<strong>'+row.year+(row===years.at(-1)?"*":"")+'</strong><small>'+fmt(n)+' of '+fmt(row.n)+'</small></div>';
-      }).join("");
-      const n=latest.all[key][name]||0;
-      el("today").innerHTML='<div class="todaypct">'+pct(n,latest.all.n)+'</div>'+
-        '<div>'+fmt(n)+' of '+fmt(latest.all.n)+' open jobs</div><div class="sub">'+date(latest.date)+'</div>';
+      '<button class="link" id="atpastcsv">Download annual counts ↓</button></div>';
+    const search=el("search"), ai=el("ai"), more=el("show");
+    const buttons=target.querySelectorAll("[data-mode]");
+    function spark(values){
+      const peak=Math.max(...values);
+      if(!peak)return '<span class="nomatches">No federal matches</span>';
+      const points=values.map((v,i)=>[5+i*35,32-26*v/peak]);
+      const path="M"+points.map(p=>p.join(",")).join(" L");
+      return '<svg class="spark" viewBox="0 0 150 38" aria-hidden="true">'+
+        '<path d="'+path+' V34 H5 Z" fill="#e1f4f2"/><path d="'+path+'" stroke="#0c8986" stroke-width="2.2" fill="none"/>'+
+        points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="3" fill="white" stroke="#0c8986" stroke-width="1.8"/>').join("")+'</svg>';
     }
-    if(select.selectedIndex<0)select.selectedIndex=0;
-    select.onchange=render;
-    render();
+    function dailyDetail(name){
+      if(db.days.length<2 || Math.min(first.all.n,latest.all.n)<20)return "";
+      const {start,end,line,diff}=dailySeries(measure(),name);
+      return '<div class="dailyDetail"><b>Daily share · Role Atlas</b>'+
+        '<span>'+date(first.date)+' · '+start.toFixed(1)+'%</span>'+
+        '<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="'+line+'" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="2" fill="none"/></svg>'+
+        '<span>'+date(latest.date)+' · '+end.toFixed(1)+'%</span><b>'+(diff>0?"+":"")+diff.toFixed(1)+' pp</b></div>';
+    }
+    function detail(name){
+      const isTitle=mode==="titles", modeled=semanticTopics.includes(name);
+      const note=isTitle?"Each job counts once under its normalized title.":
+        (definitions[name]||"Counts the named skill and its recognized spelling variants.")+
+        (modeled?" MiniLM compares passages with examples and counterexamples. AI-only matches are estimates and never count as qualifications.":" Only direct wording counts here.");
+      const metrics=isTitle?[["titles","Matching jobs"]]:[["mentions","Named in the ad"],
+        ...(modeled?[["inferred","AI only"],["topics","Named or inferred"]]:[]),["requested","As a qualification"]];
+      const period=(g,i)=>i===years.length?"Latest":g.year;
+      return '<div class="evidence"><p>'+note+'</p><div class="breakdown">'+
+        '<div class="matrix"><span>Job counts</span>'+groups.map((g,i)=>'<span>'+period(g,i)+'</span>').join("")+'</div>'+
+        metrics.map(([key,label])=>'<div class="matrix '+(key===measure()?"readingnow":"")+'"><span>'+label+'</span>'+
+          groups.map(g=>'<span>'+fmt(count(g,key,name))+'</span>').join("")+'</div>').join("")+'</div>'+dailyDetail(name)+'</div>';
+    }
+    function measure(){return mode==="topics"&&!ai.checked?"mentions":mode;}
+    function render(){
+      const key=measure(), query=search.value.trim().toLowerCase();
+      const labels=(mode==="titles"?titles:skills).slice();
+      if(mode!=="topics")labels.sort((a,b)=>count(latest.all,key,b)-count(latest.all,key,a)||a.localeCompare(b,"en"));
+      const visible=query?labels.filter(k=>k.toLowerCase().includes(query)):labels.slice(0,expanded?labels.length:7);
+      const matrix=el("matrix");
+      matrix.innerHTML=visible.map((name,i)=>{
+        const open=name===selected;
+        const shares=years.map(row=>count(row,key,name)/row.n);
+        const cells=groups.map((g,j)=>{
+          const n=count(g,key,name), daily=j===years.length;
+          const help=(daily?date(latest.date):g.year)+" · "+fmt(n)+" of "+fmt(g.n);
+          const shade=n ? (0.08+0.38*Math.sqrt(n/g.n)) : 0;
+          return '<span class="'+(daily?"live":"")+'" title="'+help+'" aria-label="'+help+'"><b style="background:rgba('+
+            (daily?"151,130,255":"24,176,168")+','+shade+')">'+pct(n,g.n)+'</b></span>';
+        }).join("");
+        return '<button class="matrix concept" aria-expanded="'+open+'" data-row="'+i+'"><span class="term">'+arrow+name+'</span>'+
+          spark(shares)+cells+'</button>'+(open?detail(name):"");
+      }).join("")||'<p class="sub">No rows match this search.</p>';
+      matrix.querySelectorAll("button").forEach(button=>button.onclick=()=>{
+        const i=button.dataset.row;
+        selected=selected===visible[i]?"":visible[i];
+        render();
+        matrix.querySelectorAll("button")[i].focus({preventScroll:true});
+      });
+      more.style.display=query||labels.length<=7?"none":"inline-flex";
+      more.setAttribute("aria-expanded",expanded);
+      more.innerHTML=(expanded?"Show fewer":"View all "+labels.length+" "+categories[mode].toLowerCase())+arrow;
+      el("scope").textContent={
+        topics:"Share of ads naming a topic or method, plus AI estimates for experimentation, causal inference, ML and LLMs. Topics overlap.",
+        mentions:"Share of ads naming a topic or method anywhere in the description. Each ad counts once per topic. Topics overlap.",
+        requested:"Share listing the skill as a qualification. Preferred-only mentions and AI estimates are excluded.",
+        titles:"Share of matching jobs under each normalized title, including seniority variants."
+      }[key];
+    }
+    function setMode(next){
+      mode=next;selected="";search.value="";expanded=false;
+      search.placeholder=mode==="titles"?"Find a title":mode==="topics"?"Find a topic":"Find a skill";
+      buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===mode));
+      el("inference").hidden=mode!=="topics";
+      render();
+    }
+    buttons.forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+    search.oninput=()=>{selected="";render();};
+    ai.onchange=render;
+    more.onclick=()=>{expanded=!expanded;render();};
+    setMode(mode);
     el("pastcsv").onclick=()=>{
       const rows=[["source","opened_from","opened_through","matched_ads","measure","label","ads","share_percent"]];
       for(const row of years){
         const end=row.year===years.at(-1).year?db.federal.through:row.year+"-12-31";
-        for(const option of select.options){
-          const [key,name]=option.value.split("|"), n=row[key][name]||0;
-          rows.push(["USAJOBS",row.year+"-01-01",end,row.n,key,name,n,(100*n/row.n).toFixed(3)]);
+        for(const key of ["titles","mentions","inferred","topics","requested"]){
+          const terms=key==="titles"?titles:key==="inferred"?semanticTopics:skills;
+          for(const name of terms){
+            const n=count(row,key,name);
+            rows.push(["USAJOBS",row.year+"-01-01",end,row.n,key,name,n,(100*n/row.n).toFixed(3)]);
+          }
         }
       }
       download(rows,"usajobs-annual-"+db.federal.through+".csv");
@@ -238,16 +338,9 @@ function drawAtlas(root, db) {
     if (db.days.length===1) return "";
     const start=first[level];
     if (Math.min(start.n,g.n)<20) return '<div class="box"><h2>Changes in titles and skills</h2><p class="sub">Share changes are hidden when fewer than 20 jobs match on either endpoint.</p></div>';
-    const t0=Date.parse(first.date), span=Date.parse(latest.date)-t0;
     const block=key=>{
-      const keys=[...new Set([...rank(g[key]),...rank(start[key])])].filter(k=>k!=="Other titles");
-      const items=keys.map(k=>{
-        const pts=db.days.map(d=>[100*(Date.parse(d.date)-t0)/span,d[level].n<20?null:100*(d[level][key][k]||0)/d[level].n]);
-        const end=pts.at(-1)[1],diff=end-pts[0][1];
-        const max=Math.max(1,...pts.map(p=>p[1]));
-        const line=pts.map(([x,y],i)=>y===null?"":(i && pts[i-1][1]!==null?"L":"M")+x+","+(26-y/max*22)).join(" ");
-        return {k,line,end,diff};
-      }).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+      const keys=[...new Set(db.days.flatMap(d=>rank(d[level][key])))].filter(k=>k!=="Other titles");
+      const items=keys.map(k=>dailySeries(key,k)).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
       return '<div><div class="smallcaps">'+(key==="titles"?"Job titles":"Requested skills")+'</div>'+items.map((s,i)=>'<div class="series" '+(i>=6?'style="display:none"':'')+'><span>'+s.k+'</span><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="'+s.line+'" stroke="#6250dc" vector-effect="non-scaling-stroke" stroke-width="2" fill="none"/></svg><span class="value">'+s.end.toFixed(1)+'%</span><span class="delta '+(s.diff<0?'neg':'')+'">'+(s.diff>0?"+":"")+s.diff.toFixed(1)+' pp</span></div>').join("")+'</div>';
     };
     return '<div class="box"><h2>Changes in titles and skills</h2><p class="sub">'+date(first.date)+' – '+date(latest.date)+' · Latest share and change in percentage points on '+fmt(db.panel)+' common boards. Each trend line has its own scale.</p><div class="trend">'+block("titles")+block("requested")+'</div>'+toggle("trends","View all changes")+'</div>';
@@ -299,8 +392,11 @@ function drawAtlas(root, db) {
     for(const d of db.days){
       const g=d[level];
       rows.push([d.date,level,d.text,g.n,"volume","Open jobs",g.n,"",db.panel,d.observed?.boards??"",d.observed?.[level]??""]);
-      for(const field of ["titles","areas","requested","preferred"])
-        for(const [name,n] of Object.entries(g[field]))rows.push([d.date,level,d.text,g.n,field,name,n,(100*n/g.n).toFixed(3),"","",""]);
+      for(const field of ["titles","areas","requested","preferred","mentions","inferred","topics"])
+        for(const name of (field==="topics"?new Set([...rank(g.mentions),...rank(g.inferred)]):Object.keys(g[field]))){
+          const n=count(g,field,name);
+          rows.push([d.date,level,d.text,g.n,field,name,n,(100*n/g.n).toFixed(3),"","",""]);
+        }
     }
     download(rows,"data-science-"+level+"-"+latest.date+".csv");
   };

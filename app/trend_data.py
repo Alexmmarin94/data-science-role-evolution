@@ -1,0 +1,149 @@
+"""Validate the public daily and annual datasets for Streamlit and offline reports."""
+
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+
+
+VERSION = 2
+MODELED = {"Experimentation", "Causal inference", "Machine learning", "LLMs"}
+
+
+def check_topics(group):
+    mentions = group["mentions"]
+    inferred = group["inferred"]
+    requested = group["requested"]
+    preferred = group.get("preferred", {})
+    if not inferred.keys() <= MODELED or any(
+        v + mentions.get(k, 0) > group["n"] for k, v in inferred.items()
+    ):
+        raise ValueError("Invalid inferred topic counts")
+    for key in requested.keys() | preferred.keys():
+        if requested.get(key, 0) + preferred.get(key, 0) > mentions.get(key, 0):
+            raise ValueError("Inconsistent skill contexts")
+    for counts in (mentions, requested):
+        for narrow in ("A/B testing", "Experimental design"):
+            if counts.get(narrow, 0) > counts.get("Experimentation", 0):
+                raise ValueError("Inconsistent experimentation counts")
+
+
+def check_observed(day, panel):
+    observed = day["observed"]
+    if (
+        set(observed) != {"boards", "text", "all", "junior"}
+        or any(type(v) is not int for v in observed.values())
+        or observed["boards"] < panel
+    ):
+        raise ValueError("Invalid reporting board counts")
+    extra = observed["text"] - day["text"]
+    if observed["boards"] == panel and extra != 0:
+        raise ValueError("Inconsistent coverage for identical boards")
+    extra_junior = observed["junior"] - day["junior"]["n"]
+    extra_all = observed["all"] - day["all"]["n"]
+    if not 0 <= extra_junior <= extra_all <= extra:
+        raise ValueError("Inconsistent totals outside common boards")
+
+
+def checked(series):
+    """External data can only supply ISO dates, counters and plain chart labels."""
+    if (
+        series["version"] != VERSION
+        or not series["days"]
+        or type(series["panel"]) is not int
+    ):
+        raise ValueError("Invalid timeline")
+    if series["panel"] < 1:
+        raise ValueError("Empty panel")
+    previous = ""
+    for day in series["days"]:
+        stamp = day["date"]
+        if stamp <= previous or date.fromisoformat(stamp).isoformat() != stamp:
+            raise ValueError("Expected distinct chronological days")
+        previous = stamp
+        if not (
+            type(day["text"]) is int
+            and type(day["active"]) is int
+            and 0 <= day["active"] <= series["panel"]
+        ):
+            raise ValueError("Invalid coverage")
+        for level in ("all", "junior"):
+            g = day[level]
+            n = g["n"]
+            if type(n) is not int or not 0 <= n <= day["all"]["n"] <= day["text"]:
+                raise ValueError("Invalid cohort size")
+            for field in (
+                "titles",
+                "areas",
+                "links",
+                "mentions",
+                "inferred",
+                "requested",
+                "preferred",
+            ):
+                for k, v in g[field].items():
+                    if (
+                        not re.fullmatch(r"[A-Za-z][A-Za-z0-9 &/|.-]{0,100}", k)
+                        or type(v) is not int
+                        or not 0 < v <= n
+                    ):
+                        raise ValueError("Invalid chart label or count")
+            check_topics(g)
+            if sum(g["titles"].values()) != n or sum(g["links"].values()) != sum(
+                g["areas"].values()
+            ):
+                raise ValueError("Inconsistent totals")
+        if "observed" in day:
+            check_observed(day, series["panel"])
+    # Before coverage totals were published, a single observation still
+    # covered every responding board. This cannot be inferred for longer series.
+    if len(series["days"]) == 1 and "observed" not in series["days"][0]:
+        day = series["days"][0]
+        observed = {
+            "boards": series["panel"],
+            "text": day["text"],
+            "all": day["all"]["n"],
+            "junior": day["junior"]["n"],
+        }
+        return {**series, "days": [{**day, "observed": observed}]}
+    return series
+
+
+def check_federal(archive):
+    """Keep annual counts separate from the open-listing series."""
+    if (
+        set(archive) != {"version", "through", "years"}
+        or archive["version"] != VERSION
+        or archive["through"] != "2026-11-30"
+        or [a["year"] for a in archive["years"]] != list(range(2022, 2027))
+    ):
+        raise ValueError("Invalid federal archive period")
+    for row in archive["years"]:
+        counts = ("n", "unique", "us", "announcements")
+        if (
+            set(row) != {"year", *counts, "titles", "mentions", "inferred", "requested"}
+            or any(type(row[c]) is not int for c in counts)
+            or not 0 < row["n"] <= row["unique"] <= row["us"] <= row["announcements"]
+        ):
+            raise ValueError("Invalid federal sample size")
+        for field in ("titles", "mentions", "inferred", "requested"):
+            for label, n in row[field].items():
+                if (
+                    not re.fullmatch(r"[A-Za-z][A-Za-z0-9 &/.-]{0,100}", label)
+                    or type(n) is not int
+                    or not 0 < n <= row["n"]
+                ):
+                    raise ValueError("Invalid federal count")
+        check_topics(row)
+        if sum(row["titles"].values()) != row["n"]:
+            raise ValueError("Invalid federal title distribution")
+
+
+def dashboard_data(series):
+    archive = json.loads((ROOT / "federal.json").read_text())
+    check_federal(archive)
+    if series["days"][0]["date"] > archive["through"]:
+        return {**series, "federal": archive}
+    return series

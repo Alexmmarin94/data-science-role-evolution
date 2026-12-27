@@ -4,8 +4,8 @@ import json
 from urllib.request import urlopen
 
 import streamlit as st
-from federal_reference import dashboard_data
-from render import ROOT, assets, checked
+from render import ROOT, assets
+from trend_data import VERSION, checked, dashboard_data
 
 URL = "https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json"
 st.set_page_config(page_title="Role Atlas · Data science", page_icon="◈", layout="wide")
@@ -34,7 +34,7 @@ atlas = st.components.v2.component(
 @st.fragment(run_every="30m")
 def report():
     try:
-        data = fetch(URL)
+        data = fetch(f"{URL}?v={VERSION}")
     except (OSError, KeyError, TypeError, ValueError, AttributeError):
         data = checked(json.loads((ROOT / "baseline.json").read_text()))
         st.info(

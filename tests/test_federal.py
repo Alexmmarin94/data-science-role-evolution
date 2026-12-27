@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from app.federal_reference import check_federal, dashboard_data
+from app.trend_data import check_federal, dashboard_data
 from observatory import federal
 from observatory.cohort import OCCUPATIONS, OTHER
-from observatory.semantic.language import SKILLS
+from observatory.concepts import TERMS
 
 
 def announcement(key, code="1560", day="2023-02-01"):
@@ -98,7 +98,7 @@ def test_annual_reference_is_separate_from_daily_history():
     assert [r["year"] for r in rows] == list(federal.YEARS)
     for row in rows:
         assert set(row["titles"]) <= set(OCCUPATIONS) | {OTHER}
-        assert set(row["requested"]) <= set(SKILLS)
+        assert row["requested"].keys() <= row["mentions"].keys() <= TERMS
     baseline["days"][0]["date"] = "2026-11-30"
     assert "federal" not in dashboard_data(baseline)
 
@@ -111,6 +111,9 @@ def test_annual_reference_is_separate_from_daily_history():
         {"requested": {"Python": True}},
         {"titles": {"Data Scientist": 1}},
         {"requested": {"<script>": 1}},
+        {"requested": {"A/B testing": 1}},
+        {"inferred": {"Experimentation": 279}},
+        {"inferred": {"A/B testing": 1}},
         {"job_id": "private"},
     ],
 )

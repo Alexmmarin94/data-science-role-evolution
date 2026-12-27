@@ -5,6 +5,8 @@ import json
 from datetime import date
 from pathlib import Path
 
+from app.trend_data import check_topics
+
 from .cohort import (
     AREAS,
     LEVELS,
@@ -15,9 +17,10 @@ from .cohort import (
     empty,
     extract_day,
 )
+from .concepts import TERMS
 from .fetch import panel
 from .publish import validate as validate_coverage
-from .semantic.language import SKILLS
+from .topics import TOPICS
 
 
 def check(ok):
@@ -37,8 +40,10 @@ def validate(report, coverage):
     allowed = {
         "titles": set(OCCUPATIONS) | {OTHER},
         "areas": set(AREAS),
-        "requested": set(SKILLS),
-        "preferred": set(SKILLS),
+        "mentions": TERMS,
+        "inferred": set(TOPICS),
+        "requested": TERMS,
+        "preferred": TERMS,
     }
     allowed["links"] = {
         f"{area}|{title}" for area in AREAS for title in allowed["titles"]
@@ -69,8 +74,7 @@ def validate(report, coverage):
                 links = [g["links"].get(f"{area}|{title}", 0) for area in AREAS]
                 check(max(links) <= g["titles"][title] <= sum(links))
             check(all(k.split("|")[1] in g["titles"] for k in g["links"]))
-            for s, v in g["preferred"].items():
-                check(v + g["requested"].get(s, 0) <= n)
+            check_topics(g)
 
 
 def series(reports):
@@ -99,7 +103,15 @@ def series(reports):
             for b in boards:
                 counts = b[level]
                 total["n"] += counts["n"]
-                for key in ("titles", "areas", "links", "requested", "preferred"):
+                for key in (
+                    "titles",
+                    "areas",
+                    "links",
+                    "mentions",
+                    "inferred",
+                    "requested",
+                    "preferred",
+                ):
                     total[key].update(counts[key])
             day[level] = total
         days.append(day)

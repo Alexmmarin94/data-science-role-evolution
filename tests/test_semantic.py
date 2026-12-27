@@ -194,6 +194,48 @@ def test_overlapping_duties_and_past_experience():
     assert skills["Machine learning"] == "qualification"
 
 
+@pytest.mark.skipif(
+    not os.environ.get("TEST_ENCODER"), reason="requires pinned model files"
+)
+def test_implicit_topics_and_confusing_examples():
+    from observatory.concepts import concepts
+    from observatory.semantic.encoder import Encoder
+    from observatory.topics import candidates, infer
+
+    phrases = [
+        "Randomly assign visitors to two versions of the checkout page and measure changes in conversion.",
+        "Compare signups in a treatment group and a control group to assess whether the change worked.",
+        "Measure the incremental lift from an ad campaign using matched controls.",
+        "Develop a predictive model using gradient boosting and random forests.",
+        "Fine-tune a transformer model to generate text from user prompts.",
+    ]
+    distractors = [
+        "We experiment with new tools and frameworks to improve developer productivity.",
+        "Improve model performance on a held out test set.",
+        "Applicants may take courses in experimental psychology and physical chemistry.",
+        "Run laboratory experiments to test the durability of mechanical components.",
+        "Investigate root causes of software incidents, outages, and data mismatches.",
+        "Build a chatbot with pre-written replies, and respond promptly to issues.",
+        "Compare two loan products by inspecting monthly performance dashboards.",
+        "You will not " + phrases[0].lower(),
+        "A/B experiments. " + phrases[0],
+    ]
+    groups = [
+        list(candidates(text, concepts(text, extract(text)[0])))
+        for text in phrases + distractors
+    ]
+    groups.append(groups[0] + groups[1] + groups[1])
+    assert infer(groups, Encoder()) == [
+        {"Experimentation"},
+        {"Experimentation"},
+        {"Causal inference"},
+        {"Machine learning"},
+        {"LLMs"},
+        *[set() for _ in distractors],
+        {"Experimentation"},
+    ]
+
+
 def test_title_comparison_includes_missing_descriptions():
     pytest.importorskip("numpy")
     from observatory.semantic.report import comparison

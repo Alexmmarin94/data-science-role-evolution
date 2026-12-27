@@ -20,6 +20,35 @@ Each title counts once per listing. Each responsibility counts at most once per 
 
 Requested skills combine explicit requirements with other qualifications, including alternatives. Preferred-only skills are shown separately. Work-only and incidental mentions contribute nothing to requested skill counts. The selection criteria favor measurable analytical tools and can affect their apparent prevalence. The vocabulary and English-language heuristics can omit jobs or include adjacent work. The classifier is exploratory and has no independent whole-ad accuracy estimate.
 
+### Topics and qualifications
+
+In **Skills & titles over time**, each row shows the share of selected ads in a period. Expand a row for raw counts. The five green points track the federal sample only. Each line starts its scale at zero and uses its own maximum. Shading increases with the share. The purple column shows the latest open jobs. After a second comparable daily observation, expanding a row also shows the daily trend on common boards when both endpoints have at least 20 matches.
+
+Atlas v2 applies the same reporting rules **after** admission to the federal and daily samples. The initial observation and all five federal years were reprocessed. Changing a topic or turning off **Include AI estimates** leaves the selected jobs, title counts and denominators unchanged.
+
+| CSV measure | What one job contributes |
+|---|---|
+| `mentions` | One direct match for a topic or named method anywhere in the cleaned description. Duties, preferences and incidental references can all count. |
+| `inferred` | One additional case if the model found related work and the job had no direct match for that topic. |
+| `topics` | The sum of those two disjoint counts. The checkbox changes the display only. |
+| `requested` | A subset of direct matches in requirements or qualifications. Inferred cases never enter this count. |
+| `preferred` | A direct match in a preference without a stronger qualification, available in the daily CSV. |
+
+Terms overlap. A single ad mentioning both A/B testing and experimental design contributes **one** job to Experimentation. If a term appears in different contexts, the strongest context wins. Direct matches describe wording and can include a negated mention. They cannot establish that the job involves performing the activity.
+
+| Topic | Direct evidence, including examples | Possible additional model evidence |
+|---|---|---|
+| Experimentation | “Experimentation” alone, A/B testing, experimental design, controlled experiments and randomized trials | Randomly allocating visitors to page versions and comparing conversions |
+| A/B testing | A/B test, AB testing, A/B experiment, experimentation A/B, split test | Direct matches only |
+| Experimental design | Design of experiments, experimental design, randomized trials | Direct matches only |
+| Causal inference | Causal inference, difference-in-differences, regression discontinuity, instrumental variables, synthetic controls, propensity score matching | Estimating the effect of an intervention using matched controls |
+| Machine learning | Machine learning, ML, deep learning | Training predictive models using gradient boosting |
+| LLMs | LLM, LLMs, large language models | Fine-tuning a transformer to generate text |
+
+The [reporting vocabulary](observatory/concepts.py) extends the [skill dictionary](observatory/semantic/language.py). The [topic classifier](observatory/topics.py) retrieves candidate passages using cues about mechanisms such as assignment or control groups. It ignores common recruitment boilerplate and negated passages. A pinned local MiniLM encoder embeds each candidate and example. The closest positive example must beat the closest counterexample by at least 0.10 in cosine similarity. Minimum positive similarities are 0.54 for experimentation and LLMs, 0.50 for machine learning and 0.44 for causal inference. No descriptions go to an external model.
+
+These are exploratory cutoffs, without calibrated probabilities or an independent accuracy estimate. Candidate retrieval can miss unfamiliar wording. The model can also confuse research, product testing and software evaluation. [Tests](tests/test_semantic.py) check paraphrases and common confusions. A zero means no qualifying matches in the selected sample. It cannot establish that the work was absent.
+
 ### Open jobs over time
 
 Each UTC observation counts open listings involving data science across all titles, including unrecognized names. A listing open on Monday and Tuesday contributes one to each count. Adding the two counts would double-count that listing. A change of ten jobs means a net increase of ten open listings. The number of newly published listings cannot be inferred from this difference.
@@ -34,12 +63,14 @@ The dashboard shows the latest shares and percentage point changes from the firs
 
 ### Federal reference sample
 
-**Before daily tracking** uses two public US Office of Personnel Management APIs, [Historic job announcements](https://developer.usajobs.gov/api-reference/get-api-historicjoa) and [Announcement text](https://developer.usajobs.gov/api-reference/get-api-announcementtext). The sample covers announcements opened from January 2022 through November 2026 in series 1515 (Operations Research), 1530 (Statistics) and 1560 (Data Science). The last year covers eleven months.
+The annual columns in **Skills & titles over time** use two public US Office of Personnel Management APIs, [Historic job announcements](https://developer.usajobs.gov/api-reference/get-api-historicjoa) and [Announcement text](https://developer.usajobs.gov/api-reference/get-api-announcementtext). The sample covers announcements opened from January 2022 through November 2026 in series 1515 (Operations Research), 1530 (Statistics) and 1560 (Data Science). The last year covers eleven months.
 
 1. Retrieve every page for each occupational series and opening year. Match metadata with text by USAJOBS control number. Count announcements listed under multiple series once.
 2. Keep ads with at least one US location. Within each year, collapse duplicate combinations of agency, US locations, normalized title text and description. An announcement may cover multiple vacancies.
 3. Use the summary, duties, qualifications and education sections. Remove repeated boilerplate by agency and year and apply the same responsibility, corroborating skill, title normalization and qualification rules as the daily report.
-4. Divide the number of matching announcements with the selected title or requested skill by all matching announcements opened that year. The selector includes recognized labels seen in either sample. Zero means no detected matches. Very small counts can vary sharply.
+4. Divide the number of selected announcements with each title, topic or qualification by all selected announcements opened that year. The annual CSV includes zero counts. Very small samples can vary sharply, especially the 68 matching ads in 2025.
+
+The fixed archive contains 9,635 unique US descriptions, of which 1,343 passed the work and skill checks. Only one description matched the A/B vocabulary before selection. That announcement did not pass the corroborating skill check. The zeros in this row are specific to the selected federal sample. The broader Experimentation row also captures other named methods.
 
 This archive covers a selected group of federal occupations. Hiring policies, standardized education requirements and agency mix can influence the results. The daily sample begins on December 26, 2026 and covers open listings across a different set of employers. The dashed line separates these populations. The dashboard never calculates changes across that boundary or uses these annual observations to reconstruct daily volumes. The archive is shown for all levels only, with its own CSV.
 
