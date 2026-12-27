@@ -11,8 +11,8 @@ st.set_page_config(page_title="Role Atlas · Data science", page_icon="◈", lay
 
 
 @st.cache_data(ttl=900, show_spinner=False)
-def fetch():
-    with urlopen(URL, timeout=8) as response:
+def fetch(url):
+    with urlopen(url, timeout=8) as response:
         return checked(json.load(response))
 
 
@@ -33,7 +33,7 @@ atlas = st.components.v2.component(
 @st.fragment(run_every="30m")
 def report():
     try:
-        data = fetch()
+        data = fetch(URL)
     except (OSError, KeyError, TypeError, ValueError, AttributeError):
         data = checked(json.loads((ROOT / "baseline.json").read_text()))
         st.info(

@@ -232,8 +232,11 @@ def test_app_validates_and_exports_only_counts():
     assert "secret-1" not in page
     assert "Open jobs over time" in page
     # The previously deployed feed did not include full-coverage counts.
-    del saved["days"][0]["observed"]
-    checked(saved)
+    observed = saved["days"][0].pop("observed")
+    assert checked(saved)["days"][0]["observed"] == observed
+    assert "observed" not in saved["days"][0]
+    saved["days"].append({**saved["days"][0], "date": "2026-12-27"})
+    assert all("observed" not in d for d in checked(saved)["days"])
     saved["days"][0]["all"]["titles"]["<img src=x>"] = 1
     with pytest.raises(ValueError):
         checked(saved)

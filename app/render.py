@@ -63,6 +63,17 @@ def checked(series):
                 raise ValueError("Inconsistent totals")
         if "observed" in day:
             check_observed(day, series["panel"])
+    # Before coverage totals were published, a single observation still
+    # covered every responding board. This cannot be inferred for longer series.
+    if len(series["days"]) == 1 and "observed" not in series["days"][0]:
+        day = series["days"][0]
+        observed = {
+            "boards": series["panel"],
+            "text": day["text"],
+            "all": day["all"]["n"],
+            "junior": day["junior"]["n"],
+        }
+        return {**series, "days": [{**day, "observed": observed}]}
     return series
 
 
