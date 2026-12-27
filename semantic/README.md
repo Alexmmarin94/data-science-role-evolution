@@ -1,29 +1,8 @@
-# Data science work in US job ads · 2026-12-26
+# Supporting text analysis · 2026-12-26
 
 **2,728 of 26,047 described ads** contain a likely responsibility in one or more tracked areas. **2,015** of these have titles outside the original 11 families. Examples of adjacent work include dashboard reporting and data engineering. These overlaps alone cannot establish that jobs have moved.
 
-[Download the interactive comparison in Spanish](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/semantic/compare.html) · [Counts by board](2026-12-26.json) · [Method and caveats](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/SEMANTICS.md)
-
-## How profiles differ
-
-Shares use described ads within each title family. Skills combine requirements and qualifications, including alternatives. Duties use the semantic classifier.
-
-| Signal | Data science (220) | Machine learning (390) | AI engineering (274) | Data & product analytics (228) |
-|---|---:|---:|---:|---:|
-| Skill · Python | 63.6% | 57.9% | 40.9% | 20.6% |
-| Skill · SQL | 59.1% | 10.5% | 8.0% | 45.6% |
-| Skill · Statistics | 46.4% | 15.9% | 0.0% | 21.9% |
-| Skill · Machine learning | 36.4% | 64.1% | 9.9% | 4.4% |
-| Skill · LLMs | 11.4% | 23.1% | 36.9% | 7.9% |
-| Duty · Experimentation | 23.6% | 8.2% | 2.2% | 9.6% |
-| Duty · Causal inference | 16.8% | 3.3% | 0.0% | 3.1% |
-| Duty · Predictive modeling | 12.7% | 12.6% | 0.4% | 0.4% |
-| Duty · Model deployment | 7.7% | 19.2% | 3.3% | 0.9% |
-| Duty · Model evaluation | 18.2% | 21.8% | 14.2% | 3.9% |
-| Duty · Statistical analysis | 13.6% | 0.5% | 0.0% | 2.2% |
-| Duty · Data pipelines | 4.5% | 7.9% | 4.4% | 11.4% |
-| Duty · Reporting & metrics | 17.7% | 1.3% | 2.6% | 25.4% |
-| Duty · Generative AI systems | 1.4% | 4.9% | 17.2% | 2.6% |
+[Open the work-based report](../atlas/) · [Counts by board](2026-12-26.json) · [Method and caveats](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/SEMANTICS.md)
 
 ## Where the work appears
 

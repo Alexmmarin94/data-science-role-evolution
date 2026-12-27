@@ -1,0 +1,55 @@
+# Data Science Atlas · 2026-12-26
+
+**1,035** listings matched data science work among 25,881 descriptions from 353 US hiring boards. Titles are read after selection. The series starts on 2026-12-26.
+
+[Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Time series](series.json) · [Method](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md)
+
+| Normalized title | Listings | Share |
+|---|---:|---:|
+| Machine Learning Engineer | 137 | 13.2% |
+| Data Scientist | 113 | 10.9% |
+| Software Engineer | 89 | 8.6% |
+| Analyst | 37 | 3.6% |
+| Analytics Engineer | 29 | 2.8% |
+| Research Scientist | 25 | 2.4% |
+| Research Engineer | 23 | 2.2% |
+| Machine Learning Scientist | 22 | 2.1% |
+| Data Engineer | 17 | 1.6% |
+| Product Manager | 17 | 1.6% |
+| Member of Technical Staff | 16 | 1.5% |
+| Strategy & Operations | 16 | 1.5% |
+| AI Engineer | 15 | 1.4% |
+| Analytics Manager | 14 | 1.4% |
+| Scientist | 13 | 1.3% |
+| Applied Scientist | 12 | 1.2% |
+| Data Analyst | 12 | 1.2% |
+| Program Manager | 12 | 1.2% |
+| Quantitative Researcher | 12 | 1.2% |
+| Engineering Manager | 11 | 1.1% |
+| Analytics Lead | 10 | 1.0% |
+| Marketing Manager | 10 | 1.0% |
+| Operations Manager | 9 | 0.9% |
+| Systems Engineer | 9 | 0.9% |
+| Data Science Manager | 8 | 0.8% |
+| Product Analyst | 8 | 0.8% |
+| Business Analyst | 7 | 0.7% |
+| Marketing Analyst | 7 | 0.7% |
+| Researcher | 7 | 0.7% |
+| Solutions Architect | 7 | 0.7% |
+| Statistician | 7 | 0.7% |
+| Data Science Intern | 6 | 0.6% |
+| Forward Deployed Engineer | 6 | 0.6% |
+| Operations Analyst | 6 | 0.6% |
+| Finance Manager | 4 | 0.4% |
+| ML Infrastructure Engineer | 4 | 0.4% |
+| Machine Learning Researcher | 3 | 0.3% |
+| Risk Analyst | 3 | 0.3% |
+| Actuary | 1 | 0.1% |
+| Business Intelligence Analyst | 1 | 0.1% |
+| Business Intelligence Engineer | 1 | 0.1% |
+| Decision Scientist | 1 | 0.1% |
+| Economist | 1 | 0.1% |
+| Financial Analyst | 1 | 0.1% |
+| Other titles | 266 | 25.7% |
+
+The sample includes overlapping types of work. Counts cannot establish an occupation change for an individual employer or worker.

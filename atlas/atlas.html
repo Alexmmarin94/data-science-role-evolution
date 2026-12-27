@@ -1,0 +1,341 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Role Atlas · Data science</title><style>body{margin:0;background:#f7f8fb}#atlas{--ink:#172038;--muted:#58657e;--accent:#5445d9;--line:#e2e5ed;background:#f7f8fb;color:var(--ink);font:15px/1.5 "Inter","Helvetica Neue",Arial,sans-serif;letter-spacing:-.012em;font-variant-numeric:tabular-nums;min-height:100vh}
+#atlas *{box-sizing:border-box}
+#atlas .wrap{width:min(1180px,91%);margin:auto}
+#atlas button,#atlas summary,#atlas a{font:inherit;cursor:pointer;color:inherit}
+#atlas button{background:none;border:0;padding:0;letter-spacing:inherit}
+#atlas button:focus-visible,#atlas summary:focus-visible,#atlas a:focus-visible{outline:3px solid #7361ea;outline-offset:3px}
+#atlas .row{display:flex;align-items:center;gap:12px}
+#atlas .between{justify-content:space-between}
+#atlas .barhead{background:#fff;border-bottom:1px solid var(--line)}
+#atlas .top{height:74px}
+#atlas .brand{letter-spacing:-.85px;font-size:23px;font-weight:720;gap:9px}
+#atlas .stamp{color:#485674;font-size:14px;gap:20px}
+#atlas .stamp span{display:inline-flex;gap:7px;align-items:center}
+#atlas .stamp svg{width:17px}
+#atlas .export{border:1px solid #d6dae5;background:white;border-radius:9px;min-height:36px;padding:7px 12px;display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:550;font-size:13px}
+#atlas .export:hover,#atlas summary:hover{color:var(--accent);border-color:#b7afe9}
+#atlas .intro{padding:42px 0 27px;align-items:flex-end}
+#atlas h1,#atlas h2,#atlas p{color:inherit;margin:0;padding:0;font:inherit;line-height:inherit;letter-spacing:inherit}
+#atlas h1{font-size:clamp(34px,4.35vw,62px);line-height:1.04;font-weight:650;letter-spacing:-.057em}
+#atlas h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--accent);letter-spacing:-.053em}
+#atlas .intro p{margin-top:13px;font-size:17px;color:var(--muted);max-width:760px;line-height:1.45}
+#atlas .switch{display:inline-flex;background:#e9ebf2;border-radius:11px;padding:4px;flex-shrink:0;gap:3px}
+#atlas .switch button{font-size:14px;font-weight:550;padding:8px 17px;border-radius:8px;color:#535f76}
+#atlas .switch [aria-pressed=true]{background:white;box-shadow:0 1px 5px #1f2c4a1a;color:var(--ink)}
+#atlas .box{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 3px #101a3703;padding:25px 30px;margin-bottom:20px}
+#atlas .facts{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 0;background:#ffffff}
+#atlas .fact{display:flex;align-items:center;gap:16px;padding:2px 28px}
+#atlas .fact+.fact{border-left:1px solid var(--line)}
+#atlas .fact b{font-size:36px;font-weight:620;letter-spacing:-1.6px;line-height:1.1;white-space:nowrap}
+#atlas .fact small{font-size:14px;color:var(--muted);line-height:1.4;max-width:190px}
+#atlas .fact.primary b{color:var(--accent)}
+#atlas .notice{font-size:14px;color:#804b0d;background:#fff2d6;padding:10px 16px;border-radius:9px;margin:-8px 0 18px}
+#atlas h2{font-size:23px;font-weight:630;line-height:1.22;letter-spacing:-.038em}
+#atlas .sub{font-size:14px;color:var(--muted);margin:6px 0 0}
+#atlas .link{color:var(--accent);font-weight:600;white-space:nowrap;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+#atlas .link:hover{text-decoration:underline}
+#atlas .link svg{width:15px}
+#atlas .charthead{display:grid;grid-template-columns:25% 1fr 30%;gap:0;margin:27px 0 9px;color:#69758c;font-weight:650;font-size:11px;letter-spacing:.11em;text-transform:uppercase}
+#atlas .charthead span+span{grid-column:3;padding-left:17px;display:flex;justify-content:space-between}
+#atlas .flow{display:grid;grid-template-columns:25% 1fr 30%;height:345px;position:relative;grid-template-rows:345px}
+#atlas .side{position:relative}
+#atlas .node{position:absolute;display:flex;align-items:center;justify-content:space-between;font-size:14.5px;font-weight:550;line-height:1.25;gap:6px;transform:translateY(-50%);min-height:27px;text-align:left;width:100%;padding-right:17px}
+#atlas .node .number{font-weight:520;color:#495673;font-size:14px}
+#atlas .node:hover,#atlas .node.on,#atlas .node.on .number{color:var(--accent)}
+#atlas .node.on{font-weight:680}
+#atlas .end .node{padding:0 0 0 17px}
+#atlas .node.muted{color:var(--muted);font-weight:420}
+#atlas .flowchart{width:100%;height:345px;min-width:0;overflow:visible}
+#atlas .flowchart path{transition:opacity .15s ease;cursor:crosshair}
+#atlas .mapnote{min-height:42px;display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);margin:17px 0 -7px;padding-top:13px;font-size:13px;color:var(--muted)}
+#atlas .mapnote svg{width:16px;flex-shrink:0}
+#atlas .mobile{display:none}
+#atlas .lists{display:grid;grid-template-columns:1.12fr 1fr;gap:20px;align-items:start}
+#atlas .lists .box{min-width:0}
+#atlas .legend{display:flex;gap:19px;color:var(--muted);font-size:13px;margin:17px 0 12px}
+#atlas .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#atlas .ranking{display:grid;grid-template-columns:minmax(124px,31%) 1fr 60px;align-items:center;gap:12px;margin:13px 0;font-size:14px}
+#atlas .track{border-radius:4px;height:12px;background:#f1f3f8;display:flex;overflow:hidden}
+#atlas .track span{display:block;height:100%}
+#atlas .value{text-align:right;font-size:14px;font-weight:580}
+#atlas .lists .link{margin-top:9px}
+#atlas .insights{padding:0;overflow:hidden}
+#atlas .insights .inner{padding:25px 28px}
+#atlas .highlights{margin:0;padding:20px 28px;background:#f2f1ff;color:#34346d;font-size:15px}
+#atlas .highlights b{color:#493cc8}
+#atlas .hlrow{display:flex;align-items:center;gap:12px;padding:11px 0;font-size:14px;border-bottom:1px solid #eff0f5}
+#atlas .hlrow:last-child{border:0}
+#atlas .hlrow .value{margin-left:auto}
+#atlas .dot{display:inline-block;flex-shrink:0;height:10px;width:10px;border-radius:3px}
+#atlas .table{margin:22px 0 5px}
+#atlas .tr{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) 68px 68px;gap:14px;padding:10px 0;align-items:center;border-bottom:1px solid var(--line);font-size:14px}
+#atlas .tr small{color:var(--muted);font-size:13px}
+#atlas .tr .track{height:7px}
+#atlas .tr .track span{background:#7768df}
+#atlas .tr .value:last-child{color:#526079}
+#atlas .th{color:var(--muted);font-size:12px}
+#atlas .foot{font-size:13px;color:var(--muted);padding:0 0 36px}
+#atlas details{border-top:1px solid var(--line);padding:15px 0}
+#atlas summary{font-weight:580;font-size:15px;color:var(--ink)}
+#atlas details p{max-width:900px;margin-top:12px;font-size:14px;line-height:1.6}
+#atlas .foot a{color:var(--accent);text-decoration:none}
+#atlas .foot a:hover{text-decoration:underline}
+#atlas .smallcaps{font-size:11px;font-weight:650;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+#atlas .trend{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px}
+#atlas .series{display:grid;grid-template-columns:1fr 28% 70px 78px;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-size:14px;min-height:44px}
+#atlas .series svg{height:30px;width:100%}
+#atlas .delta{text-align:right;font-size:13px;color:#006e5b}
+#atlas .neg{color:#aa442a}
+#atlas .empty{color:var(--muted)}
+@media(max-width:1050px){
+  #atlas .wrap{width:94%}#atlas .fact{gap:10px;padding:0 16px}#atlas .fact b{font-size:30px}
+  #atlas .charthead,#atlas .flow{grid-template-columns:29% 1fr 34%}#atlas .node{font-size:13px}
+  #atlas .box:not(.facts,.insights){padding:23px}
+}
+@media(max-width:840px){
+  #atlas .intro{flex-direction:column;align-items:start;padding:25px 0 18px}
+  #atlas .fact{flex-direction:column;align-items:start}
+  #atlas .charthead,#atlas .flow{grid-template-columns:31% 1fr 35%}
+  #atlas .node{padding-right:8px;font-size:12px}#atlas .end .node{padding:0 0 0 9px}
+  #atlas .lists,#atlas .trend{display:block}
+  #atlas .trend .smallcaps{margin-top:20px}
+  #atlas .stamp{gap:10px}
+}
+@media(max-width:690px){
+  #atlas .wrap{width:92%}#atlas .top{height:62px}#atlas .brand{font-size:19px}
+  #atlas .stamp{font-size:12px}#atlas .stamp .region,#atlas .stamp span svg,#atlas .export span{display:none}
+  #atlas .export{min-height:31px;padding:7px}
+  #atlas .intro p{font-size:15px}#atlas h1{font-size:clamp(29px,7.7vw,41px)}
+  #atlas .facts{padding:16px 0}#atlas .fact{gap:6px;padding:0 10px}
+  #atlas .fact b{font-size:clamp(22px,6.1vw,30px);letter-spacing:-1px}
+  #atlas .fact small{font-size:12px}
+  #atlas .box{margin-bottom:14px;border-radius:14px}
+  #atlas .box:not(.facts,.insights),#atlas .insights .inner,#atlas .highlights{padding:18px 16px}
+  #atlas h2{font-size:20px}#atlas .sub{font-size:13px}
+  #atlas .charthead,#atlas .flow,#atlas .mapnote,#atlas .desktop-hint{display:none}
+  #atlas .mobile{display:block;margin-top:14px}
+  #atlas .mobile details{padding:11px 0}
+  #atlas .mobile summary{font-size:14px}
+  #atlas .mobile summary span{float:right}
+  #atlas .mobile .hlrow{font-size:13px;padding:7px 0}
+  #atlas .maptitle{align-items:flex-start;flex-direction:column;gap:9px}
+  #atlas .ranking{grid-template-columns:minmax(95px,36%) 1fr 49px;gap:8px;font-size:13px}
+  #atlas .value{font-size:13px}
+  #atlas .tr{grid-template-columns:1fr 44px 53px;font-size:13px;gap:6px}
+  #atlas .tr>:nth-child(2){display:none}
+  #atlas .foot>.row{flex-wrap:wrap}
+  #atlas .series{grid-template-columns:1fr 15% 50px 62px;gap:6px;font-size:12px}
+}
+</style></head><body><div id="atlas">
+  <div class="barhead"><div class="wrap row between top">
+    <div class="row brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="#5547de" d="M1 6Q18 6 18 18T35 30V20Q25 20 25 12T1 0Z"/>
+        <path fill="#9184f5" d="M1 13Q13 13 13 21T35 36V32Q17 32 17 20T1 8Z"/>
+        <path fill="#5445d9" d="M1 16Q10 16 10 23T22 36H11Q1 35 1 27Z"/>
+      </svg>Role Atlas
+    </div>
+    <div class="row stamp">
+      <span class="region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>United States</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><time id="atdate"></time></span>
+      <button id="atcsv" class="export" title="Download daily aggregate counts" aria-label="Download daily aggregate counts as CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Export CSV</span></button>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div class="row between intro">
+      <div><h1>Data science, <em>by any name.</em></h1>
+        <p>Track the titles and skills employers use for traditional data science work.</p></div>
+      <div class="switch" role="group" aria-label="Seniority"><button id="atall" aria-pressed="true">All levels</button><button id="atjunior" aria-pressed="false">Junior</button></div>
+    </div>
+    <div id="atresults"></div>
+    <div class="foot">
+      <details><summary>How are jobs selected?</summary>
+        <p id="atmethod"></p>
+        <p>We look for analytical work and supporting skills in English descriptions. Local language models and rules detect responsibilities. Only then do we read the job title. Titles are normalized to a fixed vocabulary, so “Senior Data Scientist, Growth” counts as Data Scientist. Unrecognized names stay in “Other titles”.</p>
+        <p>Each listing counts once per day. Junior includes explicit junior, entry-level, early-career, new graduate and level I titles, excluding internships and senior or managerial titles. Missing seniority is never assumed to mean junior.</p>
+        <p>Skills used for selection can appear more often in this sample. The rules can miss relevant jobs or include related roles. The same posting may appear on several days. Shifts in shares describe this panel and cannot establish that an employer renamed a role.</p>
+      </details>
+      <div class="row between"><span id="atfoot"></span><a href="https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md" target="_blank" rel="noopener">Method &amp; source code</a></div>
+    </div>
+  </div>
+</div>
+<script>function drawAtlas(root, db) {
+  const el = key => root.querySelector("#at"+key);
+  const latest = db.days.at(-1), first = db.days[0];
+  const fmt = n => n.toLocaleString("en-US");
+  const pct = (n,total) => total ? (100*n/total).toFixed(1)+"%" : "—";
+  const date = stamp => new Date(stamp+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
+  const rank = counts => Object.keys(counts).filter(k=>counts[k]).sort((a,b)=>counts[b]-counts[a] || a.localeCompare(b,"en"));
+  const colors = {"Modeling & prediction":"#6250dc","Model evaluation":"#4284df","Experimentation & causality":"#00a49c","Statistical analysis":"#88b74b","Product & business analysis":"#eda345","Dashboards & reporting":"#dc688c"};
+  const sum = xs => xs.reduce((a,b)=>a+b,0);
+  const arrow = '<svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m3 6 5 5 5-5"/></svg>';
+  const track = x => '<div class="track"><span style="width:'+x+'%"></span></div>';
+  const dot = color => '<span class="dot" style="background:'+color+'"></span>';
+  let level="all", showTitles=false, showSkills=false;
+  el("date").textContent=date(latest.date);
+  el("method").textContent="We reviewed "+fmt(latest.text)+" US job descriptions on "+fmt(latest.active)+" hiring boards. Greenhouse, Ashby and Lever provide text without a title filter. SmartRecruiters is excluded because its text was collected for selected titles only. Technology employers are overrepresented.";
+  el("foot").textContent=fmt(latest.text)+" US descriptions · "+fmt(latest.active)+" boards · "+(db.days.length===1 ? "First observation" : db.days.length+" daily observations");
+  const fact = (n,label,cls="") => '<div class="fact '+cls+'"><b>'+n+'</b><small>'+label+'</small></div>';
+  const highlight = (label,color,v) => '<div class="hlrow">'+dot(color)+label+'<span class="value">'+v+'</span></div>';
+  const toggle = (id,label) => '<button class="link" id="at'+id+'" aria-expanded="false">'+label+arrow+'</button>';
+
+  function connections(g) {
+    const areas=Object.keys(colors).filter(a=>g.areas[a]);
+    const named=rank(g.titles).filter(t=>t!=="Other titles");
+    const top=named.slice(0,6);
+    const roles=top.map(t=>({name:t,keys:[t],count:g.titles[t]}));
+    if (named.length>6) {
+      const remaining=named.slice(6);
+      roles.push({name:remaining.length===1?remaining[0]:remaining.length+" more named titles",keys:remaining,count:sum(remaining.map(t=>g.titles[t])),muted:true});
+    }
+    if (g.titles["Other titles"]) roles.push({name:"Other titles",keys:["Other titles"],count:g.titles["Other titles"],muted:true});
+    const links=areas.map(a=>roles.map(r=>sum(r.keys.map(t=>g.links[a+"|"+t]||0))));
+    const H=345, W=480, unit=Math.min(143/sum(Object.values(g.areas)), 72/Math.max(...Object.values(g.areas)));
+    function layout(counts) {
+      const heights=counts.map(n=>n*unit);
+      const gap=(H-sum(heights))/Math.max(1,counts.length-1);
+      let offset=counts.length===1 ? gap/2 : 0;
+      return heights.map((h,i)=>{
+        const entry={y:offset,h,middle:Math.min(H-9,Math.max(9,offset+h/2)),head:offset};
+        offset+=h+gap;
+        return entry;
+      });
+    }
+    const left=layout(areas.map(a=>g.areas[a])), right=layout(roles.map((_,j)=>sum(links.map(row=>row[j]))));
+    const label=(d,i,n,v,muted)=>'<button class="node '+(muted?'muted':'')+'" data-index="'+i+'" style="top:'+(d.middle*100/H)+'%" aria-pressed="false"><span>'+n+'</span><span class="number">'+fmt(v)+'</span></button>';
+    let svg='<svg class="flowchart" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
+    areas.forEach((a,i)=>roles.forEach((r,j)=>{
+      const count=links[i][j];
+      if (!count) return;
+      const l=left[i], d=right[j], y=l.head, z=d.head, w=count*unit;
+      l.head+=w;
+      d.head+=w;
+      const path="M6 "+y+" C225 "+y+" 255 "+z+" 474 "+z+" v"+w+" C255 "+(z+w)+" 225 "+(y+w)+" 6 "+(y+w)+" Z";
+      svg+='<path d="'+path+'" data-i="'+i+'" data-j="'+j+'" fill="'+colors[a]+'" opacity=".37"><title>'+a+' · '+r.name+' · '+fmt(count)+'</title></path>';
+    }));
+    [left,right].forEach((side,s)=>side.forEach((d,i)=>{
+      svg+='<rect x="'+(s?473:0)+'" y="'+d.y+'" height="'+Math.max(2,d.h)+'" width="7" rx="2" fill="'+(s?"#64718c":colors[areas[i]])+'"/>';
+    }));
+    const mobile=roles.map((r,j)=>'<details><summary><span>'+fmt(r.count)+'</span>'+r.name+'</summary>'+areas.map((a,i)=>links[i][j]?highlight(a,colors[a],fmt(links[i][j])):"").join("")+'</details>').join("");
+    return {areas,roles,links,html:'<div class="charthead"><span>Responsibilities</span><span>Job titles <b>Jobs</b></span></div>'+
+      '<div class="flow"><div class="side start">'+areas.map((a,i)=>label(left[i],i,a,g.areas[a])).join("")+'</div>'+svg+'</svg><div class="side end">'+roles.map((r,i)=>label(right[i],i,r.name,r.count,r.muted)).join("")+'</div></div>'+
+      '<div class="mapnote"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="7.5"/><path d="M9 8v5M9 5v1.5"/></svg><span id="atnote"></span></div>'+
+      '<div class="mobile">'+mobile+'<p class="sub">Expand a title to see the work. A job may include several responsibilities.</p></div>'};
+  }
+
+  function wireMap(g,{areas,roles,links}) {
+    const src=[...root.querySelectorAll(".start .node")], dst=[...root.querySelectorAll(".end .node")];
+    const paths=root.querySelectorAll(".flowchart path");
+    let lock=null;
+    function trace(i=-1,j=-1) {
+      paths.forEach(p=>{
+        const hit=(i<0 || i===+p.dataset.i) && (j<0 || j===+p.dataset.j);
+        p.setAttribute("opacity",i<0 && j<0?".37":hit?".85":".068");
+      });
+      [src,dst].forEach((nodes,s)=>nodes.forEach((node,k)=>{
+        const v=s ? (i>=0 ? links[i][k] : roles[k].count) : (j>=0 ? links[k][j] : g.areas[areas[k]]);
+        node.querySelector(".number").textContent=fmt(v);
+        node.classList.toggle("on",k===(s?j:i));
+        node.setAttribute("aria-pressed",!!lock && lock[s]===k);
+      }));
+      el("note").textContent=i>=0 && j>=0 ? fmt(links[i][j])+" listings connect "+areas[i].toLowerCase()+" with "+roles[j].name+"." :
+        i>=0 ? "Showing titles for "+fmt(g.areas[areas[i]])+" jobs involving "+areas[i].toLowerCase()+". Select again to reset." :
+        j>=0 ? "Showing responsibilities in "+fmt(roles[j].count)+" listings under "+roles[j].name+". Select again to reset." :
+        "Hover or select a label to trace its connections. A job can include several responsibilities.";
+    }
+    function reset(){trace(...(lock||[]));}
+    function bind(node,i,j){
+      node.onmouseenter=()=>trace(i,j);
+      node.onmouseleave=reset;
+      node.onclick=()=>{lock=lock && lock[0]===i && lock[1]===j ? null : [i,j];reset();};
+      node.onkeydown=e=>{if(e.key==="Escape"){lock=null;reset();}};
+    }
+    src.forEach((n,i)=>bind(n,i,-1));
+    dst.forEach((n,j)=>bind(n,-1,j));
+    paths.forEach(p=>{p.onmouseenter=()=>trace(+p.dataset.i,+p.dataset.j);p.onmouseleave=reset;});
+    reset();
+  }
+
+  function table(g) {
+    return '<div class="table"><div class="tr th"><span>Normalized title</span><span></span><span class="value">Jobs</span><span class="value">Share</span></div>'+
+      rank(g.titles).map(t=>'<div class="tr"><span>'+t+'</span>'+track(100*g.titles[t]/g.n)+'<span class="value">'+fmt(g.titles[t])+'</span><span class="value">'+pct(g.titles[t],g.n)+'</span></div>').join("")+'</div>';
+  }
+  function skills(g) {
+    const names=rank(g.requested).concat(rank(g.preferred).filter(k=>!g.requested[k]));
+    return names.slice(0,showSkills?names.length:8).map(k=>{
+      const a=g.requested[k]||0,b=g.preferred[k]||0;
+      const help=fmt(a)+" requested · "+fmt(b)+" preferred ("+pct(b,g.n)+")";
+      return '<div class="ranking" title="'+help+'"><span>'+k+'</span><div class="track" aria-label="'+help+'"><span style="background:#6655dc;width:'+100*a/g.n+'%"></span><span style="background:#c9c4fc;width:'+100*b/g.n+'%"></span></div><span class="value">'+pct(a,g.n)+'</span></div>';
+    }).join("") || '<p class="sub">No identified skills for these listings.</p>';
+  }
+  function trend(g){
+    if (db.days.length===1) return '<div class="box"><h2>Changes over time</h2><p class="sub">'+date(latest.date)+' is the baseline. The next comparable capture will show changes in job titles and requested skills on the same hiring boards.</p></div>';
+    const start=first[level];
+    if (Math.min(start.n,g.n)<20) return '<div class="box"><h2>Changes over time</h2><p class="sub">Changes are hidden when fewer than 20 jobs match on either endpoint.</p></div>';
+    const t0=Date.parse(first.date), span=Date.parse(latest.date)-t0;
+    const block=key=>{
+      const keys=[...new Set([...rank(g[key]),...rank(start[key])])].filter(k=>k!=="Other titles");
+      const items=keys.map(k=>{
+        const pts=db.days.map(d=>[100*(Date.parse(d.date)-t0)/span,d[level].n<20?null:100*(d[level][key][k]||0)/d[level].n]);
+        const end=pts.at(-1)[1],diff=end-pts[0][1];
+        const max=Math.max(1,...pts.map(p=>p[1]));
+        const line=pts.map(([x,y],i)=>y===null?"":(i && pts[i-1][1]!==null?"L":"M")+x+","+(26-y/max*22)).join(" ");
+        return {k,line,end,diff};
+      }).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+      return '<div><div class="smallcaps">'+(key==="titles"?"Job titles":"Requested skills")+'</div>'+items.map((s,i)=>'<div class="series" '+(i>=6?'style="display:none"':'')+'><span>'+s.k+'</span><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="'+s.line+'" stroke="#6250dc" vector-effect="non-scaling-stroke" stroke-width="2" fill="none"/></svg><span class="value">'+s.end.toFixed(1)+'%</span><span class="delta '+(s.diff<0?'neg':'')+'">'+(s.diff>0?"+":"")+s.diff.toFixed(1)+' pp</span></div>').join("")+'</div>';
+    };
+    return '<div class="box"><h2>Changes over time</h2><p class="sub">'+date(first.date)+' – '+date(latest.date)+' · Latest share and change in percentage points on '+fmt(db.panel)+' common boards. Each trend line has its own scale.</p><div class="trend">'+block("titles")+block("requested")+'</div>'+toggle("trends","View all changes")+'</div>';
+  }
+  function disclosure(name,yes,no,opened,update){
+    const button=el(name);
+    if(!button)return;
+    const show=()=>{button.innerHTML=(opened?no:yes)+arrow;button.setAttribute("aria-expanded",opened);update(opened);};
+    button.onclick=()=>{opened=!opened;show();};show();
+  }
+  function draw(){
+    const g=latest[level];
+    for(const id of ["all","junior"])el(id).setAttribute("aria-pressed",id===level);
+    const target=el("results");
+    if(!g.n){
+      target.innerHTML='<div class="box empty">No matching '+(level==="junior"?"junior ":"")+'jobs were identified in this observation.</div>';
+      return;
+    }
+    const conventional=g.titles["Data Scientist"]||0;
+    const named=rank(g.titles).filter(t=>t!=="Other titles");
+    const duties=rank(g.areas);
+    const map=connections(g);
+    const allText="View all titles";
+    target.innerHTML='<div class="box facts">'+fact(fmt(g.n),level==="all"?"Jobs matching data science work":"Jobs marked junior or entry level")+
+      fact(pct(g.n-conventional,g.n),"Use a title other than Data Scientist","primary")+fact(fmt(named.length),"Recognized title labels")+'</div>'+
+      (level==="junior"?'<div class="notice">Only explicit early-career titles are included. '+(g.n<20?'This sample is small. A single listing can change the percentages substantially.':'Internships are excluded.')+'</div>':'')+
+      '<div class="box"><div class="row between maptitle"><div><h2>From responsibilities to job titles</h2><p class="sub">We identify the work first, then read the job title. <span class="desktop-hint">Ribbon width shows how many jobs connect the two.</span></p></div>'+
+      toggle("titles",allText)+'</div>'+map.html+'<div id="attable"></div></div>'+
+      trend(g)+
+      '<div class="lists"><div class="box"><h2>Skills employers ask for</h2><p class="sub">Share of matching jobs listing each skill as a qualification.</p>'+
+      '<div class="legend"><span><i style="background:#6655dc"></i>Requested</span><span><i style="background:#c9c4fc"></i>Preferred only</span></div><div id="atskills"></div>'+
+      (new Set([...rank(g.requested),...rank(g.preferred)]).size>8?toggle("more","View all skills"):"")+
+      '</div><div class="box insights"><div class="inner"><h2>What the work involves</h2><p class="sub">Share of jobs with each responsibility. Activities overlap.</p><div style="height:8px"></div>'+
+      duties.map(a=>highlight(a,colors[a],pct(g.areas[a],g.n))).join("")+'</div><div class="highlights"><b>'+fmt(g.areas[duties[0]]-(g.links[duties[0]+"|Data Scientist"]||0))+' of '+fmt(g.areas[duties[0]])+'</b> jobs involving '+duties[0].toLowerCase()+' use a title other than Data Scientist.</div></div></div>';
+    wireMap(g,map);
+    disclosure("titles",allText,"Hide title list",showTitles,v=>{showTitles=v;el("table").innerHTML=v?table(g):"";});
+    disclosure("more","View all skills","Show fewer skills",showSkills,v=>{showSkills=v;el("skills").innerHTML=skills(g);});
+    if(!el("more"))el("skills").innerHTML=skills(g);
+    disclosure("trends","View all changes","Show biggest changes",false,v=>root.querySelectorAll(".trend .series:nth-child(n+8)").forEach(r=>r.style.display=v?"grid":"none"));
+  }
+  for(const id of ["all","junior"])el(id).onclick=()=>{level=id;draw();};
+  el("csv").onclick=()=>{
+    const rows=[["date","level","descriptions","matched_jobs","measure","label","jobs","share_percent"]];
+    for(const d of db.days){
+      const g=d[level];
+      for(const field of ["titles","areas","requested","preferred"])
+        for(const [name,n] of Object.entries(g[field]))rows.push([d.date,level,d.text,g.n,field,name,n,(100*n/g.n).toFixed(3)]);
+    }
+    const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+    const blob=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");
+    a.href=blob;a.download="data-science-"+level+"-"+latest.date+".csv";a.click();
+    setTimeout(()=>URL.revokeObjectURL(blob),1000);
+  };
+  draw();
+}
+drawAtlas(document.getElementById("atlas"), JSON.parse(atob("eyJkYXlzIjogW3siYWN0aXZlIjogMzUzLCAiYWxsIjogeyJhcmVhcyI6IHsiRGFzaGJvYXJkcyAmIHJlcG9ydGluZyI6IDM0OSwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eSI6IDI4MSwgIk1vZGVsIGV2YWx1YXRpb24iOiAyMzgsICJNb2RlbGluZyAmIHByZWRpY3Rpb24iOiAzODksICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXMiOiAyODksICJTdGF0aXN0aWNhbCBhbmFseXNpcyI6IDEwMn0sICJsaW5rcyI6IHsiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xBSSBFbmdpbmVlciI6IDUsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfEFuYWx5c3QiOiAyNiwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8QW5hbHl0aWNzIEVuZ2luZWVyIjogMTksICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfEFuYWx5dGljcyBMZWFkIjogMTAsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfEFuYWx5dGljcyBNYW5hZ2VyIjogOSwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8QXBwbGllZCBTY2llbnRpc3QiOiAyLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xCdXNpbmVzcyBBbmFseXN0IjogNSwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8QnVzaW5lc3MgSW50ZWxsaWdlbmNlIEFuYWx5c3QiOiAxLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xCdXNpbmVzcyBJbnRlbGxpZ2VuY2UgRW5naW5lZXIiOiAxLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xEYXRhIEFuYWx5c3QiOiAxMCwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8RGF0YSBFbmdpbmVlciI6IDExLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xEYXRhIFNjaWVuY2UgSW50ZXJuIjogMSwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8RGF0YSBTY2llbmNlIE1hbmFnZXIiOiAyLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xEYXRhIFNjaWVudGlzdCI6IDQxLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xFbmdpbmVlcmluZyBNYW5hZ2VyIjogMSwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8RmluYW5jZSBNYW5hZ2VyIjogMiwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8RmluYW5jaWFsIEFuYWx5c3QiOiAxLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xGb3J3YXJkIERlcGxveWVkIEVuZ2luZWVyIjogMSwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8TWFjaGluZSBMZWFybmluZyBFbmdpbmVlciI6IDQsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfE1hcmtldGluZyBBbmFseXN0IjogNiwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8TWFya2V0aW5nIE1hbmFnZXIiOiA0LCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xPcGVyYXRpb25zIEFuYWx5c3QiOiA1LCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xPcGVyYXRpb25zIE1hbmFnZXIiOiA4LCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xPdGhlciB0aXRsZXMiOiAxMTUsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfFByb2R1Y3QgQW5hbHlzdCI6IDUsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfFByb2R1Y3QgTWFuYWdlciI6IDgsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfFByb2dyYW0gTWFuYWdlciI6IDEwLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xSZXNlYXJjaCBFbmdpbmVlciI6IDEsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfFJlc2VhcmNoIFNjaWVudGlzdCI6IDEsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfFJpc2sgQW5hbHlzdCI6IDEsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfFNvZnR3YXJlIEVuZ2luZWVyIjogMTQsICJEYXNoYm9hcmRzICYgcmVwb3J0aW5nfFNvbHV0aW9ucyBBcmNoaXRlY3QiOiAzLCAiRGFzaGJvYXJkcyAmIHJlcG9ydGluZ3xTdHJhdGVneSAmIE9wZXJhdGlvbnMiOiAxMiwgIkRhc2hib2FyZHMgJiByZXBvcnRpbmd8U3lzdGVtcyBFbmdpbmVlciI6IDQsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8QUkgRW5naW5lZXIiOiAyLCAiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5fEFuYWx5c3QiOiA1LCAiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5fEFuYWx5dGljcyBFbmdpbmVlciI6IDMsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8QW5hbHl0aWNzIE1hbmFnZXIiOiA3LCAiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5fEFwcGxpZWQgU2NpZW50aXN0IjogNSwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxCdXNpbmVzcyBBbmFseXN0IjogMywgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxEYXRhIEVuZ2luZWVyIjogMiwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxEYXRhIFNjaWVuY2UgSW50ZXJuIjogNSwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxEYXRhIFNjaWVuY2UgTWFuYWdlciI6IDQsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8RGF0YSBTY2llbnRpc3QiOiA4MiwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxFbmdpbmVlcmluZyBNYW5hZ2VyIjogNiwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxNYWNoaW5lIExlYXJuaW5nIEVuZ2luZWVyIjogMjksICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8TWFjaGluZSBMZWFybmluZyBTY2llbnRpc3QiOiA4LCAiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5fE1hcmtldGluZyBBbmFseXN0IjogMiwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxNYXJrZXRpbmcgTWFuYWdlciI6IDcsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8TWVtYmVyIG9mIFRlY2huaWNhbCBTdGFmZiI6IDEsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8T3BlcmF0aW9ucyBBbmFseXN0IjogMiwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxPcGVyYXRpb25zIE1hbmFnZXIiOiAxLCAiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5fE90aGVyIHRpdGxlcyI6IDQ2LCAiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5fFByb2R1Y3QgQW5hbHlzdCI6IDgsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8UHJvZHVjdCBNYW5hZ2VyIjogOCwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxSZXNlYXJjaCBFbmdpbmVlciI6IDMsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8UmVzZWFyY2ggU2NpZW50aXN0IjogNCwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxSZXNlYXJjaGVyIjogMiwgIkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxTY2llbnRpc3QiOiA2LCAiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5fFNvZnR3YXJlIEVuZ2luZWVyIjogMjUsICJFeHBlcmltZW50YXRpb24gJiBjYXVzYWxpdHl8U3RyYXRlZ3kgJiBPcGVyYXRpb25zIjogNSwgIk1vZGVsIGV2YWx1YXRpb258QUkgRW5naW5lZXIiOiA2LCAiTW9kZWwgZXZhbHVhdGlvbnxBbmFseXN0IjogMiwgIk1vZGVsIGV2YWx1YXRpb258QW5hbHl0aWNzIE1hbmFnZXIiOiAxLCAiTW9kZWwgZXZhbHVhdGlvbnxBcHBsaWVkIFNjaWVudGlzdCI6IDMsICJNb2RlbCBldmFsdWF0aW9ufERhdGEgQW5hbHlzdCI6IDIsICJNb2RlbCBldmFsdWF0aW9ufERhdGEgU2NpZW5jZSBJbnRlcm4iOiAyLCAiTW9kZWwgZXZhbHVhdGlvbnxEYXRhIFNjaWVuY2UgTWFuYWdlciI6IDQsICJNb2RlbCBldmFsdWF0aW9ufERhdGEgU2NpZW50aXN0IjogMjUsICJNb2RlbCBldmFsdWF0aW9ufEVuZ2luZWVyaW5nIE1hbmFnZXIiOiA0LCAiTW9kZWwgZXZhbHVhdGlvbnxGb3J3YXJkIERlcGxveWVkIEVuZ2luZWVyIjogNCwgIk1vZGVsIGV2YWx1YXRpb258TWFjaGluZSBMZWFybmluZyBFbmdpbmVlciI6IDY0LCAiTW9kZWwgZXZhbHVhdGlvbnxNYWNoaW5lIExlYXJuaW5nIFNjaWVudGlzdCI6IDksICJNb2RlbCBldmFsdWF0aW9ufE1lbWJlciBvZiBUZWNobmljYWwgU3RhZmYiOiA2LCAiTW9kZWwgZXZhbHVhdGlvbnxPdGhlciB0aXRsZXMiOiA0NSwgIk1vZGVsIGV2YWx1YXRpb258UHJvZHVjdCBNYW5hZ2VyIjogMiwgIk1vZGVsIGV2YWx1YXRpb258UHJvZ3JhbSBNYW5hZ2VyIjogMSwgIk1vZGVsIGV2YWx1YXRpb258UXVhbnRpdGF0aXZlIFJlc2VhcmNoZXIiOiAxLCAiTW9kZWwgZXZhbHVhdGlvbnxSZXNlYXJjaCBFbmdpbmVlciI6IDEzLCAiTW9kZWwgZXZhbHVhdGlvbnxSZXNlYXJjaCBTY2llbnRpc3QiOiAxNCwgIk1vZGVsIGV2YWx1YXRpb258UmVzZWFyY2hlciI6IDIsICJNb2RlbCBldmFsdWF0aW9ufFNjaWVudGlzdCI6IDMsICJNb2RlbCBldmFsdWF0aW9ufFNvZnR3YXJlIEVuZ2luZWVyIjogMjQsICJNb2RlbCBldmFsdWF0aW9ufFNvbHV0aW9ucyBBcmNoaXRlY3QiOiAxLCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufEFJIEVuZ2luZWVyIjogNywgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxBbmFseXN0IjogMywgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxBbmFseXRpY3MgRW5naW5lZXIiOiA0LCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufEFuYWx5dGljcyBNYW5hZ2VyIjogMSwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxBcHBsaWVkIFNjaWVudGlzdCI6IDYsICJNb2RlbGluZyAmIHByZWRpY3Rpb258QnVzaW5lc3MgQW5hbHlzdCI6IDIsICJNb2RlbGluZyAmIHByZWRpY3Rpb258RGF0YSBFbmdpbmVlciI6IDQsICJNb2RlbGluZyAmIHByZWRpY3Rpb258RGF0YSBTY2llbmNlIEludGVybiI6IDQsICJNb2RlbGluZyAmIHByZWRpY3Rpb258RGF0YSBTY2llbmNlIE1hbmFnZXIiOiA0LCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufERhdGEgU2NpZW50aXN0IjogNDAsICJNb2RlbGluZyAmIHByZWRpY3Rpb258RGVjaXNpb24gU2NpZW50aXN0IjogMSwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxFbmdpbmVlcmluZyBNYW5hZ2VyIjogNSwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxGb3J3YXJkIERlcGxveWVkIEVuZ2luZWVyIjogMiwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxNTCBJbmZyYXN0cnVjdHVyZSBFbmdpbmVlciI6IDQsICJNb2RlbGluZyAmIHByZWRpY3Rpb258TWFjaGluZSBMZWFybmluZyBFbmdpbmVlciI6IDExMCwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxNYWNoaW5lIExlYXJuaW5nIFJlc2VhcmNoZXIiOiAzLCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufE1hY2hpbmUgTGVhcm5pbmcgU2NpZW50aXN0IjogMTYsICJNb2RlbGluZyAmIHByZWRpY3Rpb258TWVtYmVyIG9mIFRlY2huaWNhbCBTdGFmZiI6IDEwLCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufE9wZXJhdGlvbnMgQW5hbHlzdCI6IDEsICJNb2RlbGluZyAmIHByZWRpY3Rpb258T3RoZXIgdGl0bGVzIjogNzEsICJNb2RlbGluZyAmIHByZWRpY3Rpb258UHJvZHVjdCBNYW5hZ2VyIjogMSwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxRdWFudGl0YXRpdmUgUmVzZWFyY2hlciI6IDEwLCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufFJlc2VhcmNoIEVuZ2luZWVyIjogMTYsICJNb2RlbGluZyAmIHByZWRpY3Rpb258UmVzZWFyY2ggU2NpZW50aXN0IjogMTUsICJNb2RlbGluZyAmIHByZWRpY3Rpb258UmVzZWFyY2hlciI6IDEsICJNb2RlbGluZyAmIHByZWRpY3Rpb258UmlzayBBbmFseXN0IjogMiwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxTY2llbnRpc3QiOiA4LCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufFNvZnR3YXJlIEVuZ2luZWVyIjogMzIsICJNb2RlbGluZyAmIHByZWRpY3Rpb258U29sdXRpb25zIEFyY2hpdGVjdCI6IDMsICJNb2RlbGluZyAmIHByZWRpY3Rpb258U3lzdGVtcyBFbmdpbmVlciI6IDMsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8QUkgRW5naW5lZXIiOiAyLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfEFuYWx5c3QiOiAxNSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xBbmFseXRpY3MgRW5naW5lZXIiOiAxMCwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xBbmFseXRpY3MgTGVhZCI6IDIsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8QW5hbHl0aWNzIE1hbmFnZXIiOiA3LCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfEFwcGxpZWQgU2NpZW50aXN0IjogMiwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xCdXNpbmVzcyBBbmFseXN0IjogMywgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xCdXNpbmVzcyBJbnRlbGxpZ2VuY2UgQW5hbHlzdCI6IDEsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8QnVzaW5lc3MgSW50ZWxsaWdlbmNlIEVuZ2luZWVyIjogMSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xEYXRhIEFuYWx5c3QiOiA2LCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfERhdGEgRW5naW5lZXIiOiA5LCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfERhdGEgU2NpZW5jZSBJbnRlcm4iOiAyLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfERhdGEgU2NpZW5jZSBNYW5hZ2VyIjogNCwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xEYXRhIFNjaWVudGlzdCI6IDQwLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfERlY2lzaW9uIFNjaWVudGlzdCI6IDEsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8RWNvbm9taXN0IjogMSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xFbmdpbmVlcmluZyBNYW5hZ2VyIjogMywgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xGaW5hbmNlIE1hbmFnZXIiOiAzLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfEZpbmFuY2lhbCBBbmFseXN0IjogMSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xGb3J3YXJkIERlcGxveWVkIEVuZ2luZWVyIjogMSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xNYWNoaW5lIExlYXJuaW5nIEVuZ2luZWVyIjogOSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xNYWNoaW5lIExlYXJuaW5nIFNjaWVudGlzdCI6IDIsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8TWFya2V0aW5nIEFuYWx5c3QiOiAyLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfE1hcmtldGluZyBNYW5hZ2VyIjogNSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xPcGVyYXRpb25zIEFuYWx5c3QiOiAyLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfE90aGVyIHRpdGxlcyI6IDkwLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfFByb2R1Y3QgQW5hbHlzdCI6IDMsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8UHJvZHVjdCBNYW5hZ2VyIjogOCwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xQcm9ncmFtIE1hbmFnZXIiOiA0LCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfFJlc2VhcmNoIFNjaWVudGlzdCI6IDMsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8UmVzZWFyY2hlciI6IDQsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8UmlzayBBbmFseXN0IjogMiwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xTY2llbnRpc3QiOiAzLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfFNvZnR3YXJlIEVuZ2luZWVyIjogMjYsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8U3RhdGlzdGljaWFuIjogMSwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpc3xTdHJhdGVneSAmIE9wZXJhdGlvbnMiOiA4LCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfFN5c3RlbXMgRW5naW5lZXIiOiAzLCAiU3RhdGlzdGljYWwgYW5hbHlzaXN8QWN0dWFyeSI6IDEsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xBbmFseXN0IjogMywgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfEFuYWx5dGljcyBNYW5hZ2VyIjogMSwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfEFwcGxpZWQgU2NpZW50aXN0IjogMiwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfEJ1c2luZXNzIEFuYWx5c3QiOiAzLCAiU3RhdGlzdGljYWwgYW5hbHlzaXN8RGF0YSBFbmdpbmVlciI6IDEsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xEYXRhIFNjaWVuY2UgSW50ZXJuIjogMiwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfERhdGEgU2NpZW5jZSBNYW5hZ2VyIjogMSwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfERhdGEgU2NpZW50aXN0IjogMzQsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xNYWNoaW5lIExlYXJuaW5nIEVuZ2luZWVyIjogNCwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfE1hY2hpbmUgTGVhcm5pbmcgU2NpZW50aXN0IjogNSwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfE1lbWJlciBvZiBUZWNobmljYWwgU3RhZmYiOiAxLCAiU3RhdGlzdGljYWwgYW5hbHlzaXN8T3BlcmF0aW9ucyBBbmFseXN0IjogMiwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfE90aGVyIHRpdGxlcyI6IDE3LCAiU3RhdGlzdGljYWwgYW5hbHlzaXN8UHJvZHVjdCBBbmFseXN0IjogMSwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfFF1YW50aXRhdGl2ZSBSZXNlYXJjaGVyIjogNSwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfFJlc2VhcmNoIEVuZ2luZWVyIjogMSwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfFJlc2VhcmNoIFNjaWVudGlzdCI6IDMsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xSZXNlYXJjaGVyIjogMSwgIlN0YXRpc3RpY2FsIGFuYWx5c2lzfFNjaWVudGlzdCI6IDMsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xTb2Z0d2FyZSBFbmdpbmVlciI6IDUsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xTdGF0aXN0aWNpYW4iOiA2fSwgIm4iOiAxMDM1LCAicHJlZmVycmVkIjogeyJBL0IgdGVzdGluZyI6IDksICJBV1MiOiAzNSwgIkFpcmZsb3ciOiAyMSwgIkF6dXJlIjogMTcsICJDYXVzYWwgaW5mZXJlbmNlIjogMTIsICJEYXRhYnJpY2tzIjogMTcsICJEb2NrZXIiOiAxOCwgIkdDUCI6IDI3LCAiR2VuZXJhdGl2ZSBBSSI6IDgsICJLdWJlcm5ldGVzIjogMzQsICJMTE1zIjogNTYsICJNTE9wcyI6IDExLCAiTWFjaGluZSBsZWFybmluZyI6IDMyLCAiUG93ZXIgQkkiOiAxMCwgIlB5VG9yY2giOiAxOCwgIlB5dGhvbiI6IDU1LCAiUiI6IDE2LCAiUmV0cmlldmFsIGF1Z21lbnRlZCBnZW5lcmF0aW9uIjogMywgIlNRTCI6IDIzLCAiU25vd2ZsYWtlIjogMTMsICJTcGFyayI6IDEsICJTdGF0aXN0aWNzIjogMjksICJUYWJsZWF1IjogMjEsICJUZW5zb3JGbG93IjogNywgImRidCI6IDIyLCAic2Npa2l0LWxlYXJuIjogNH0sICJyZXF1ZXN0ZWQiOiB7IkEvQiB0ZXN0aW5nIjogODIsICJBV1MiOiA4NCwgIkFpcmZsb3ciOiA1NSwgIkF6dXJlIjogMzksICJDYXVzYWwgaW5mZXJlbmNlIjogNzYsICJEYXRhYnJpY2tzIjogNTMsICJEb2NrZXIiOiAyMSwgIkdDUCI6IDU1LCAiR2VuZXJhdGl2ZSBBSSI6IDUzLCAiS3ViZXJuZXRlcyI6IDQ2LCAiTExNcyI6IDIwMSwgIk1MT3BzIjogMjMsICJNYWNoaW5lIGxlYXJuaW5nIjogMzY3LCAiUG93ZXIgQkkiOiAzOSwgIlB5VG9yY2giOiAyMDYsICJQeXRob24iOiA2OTEsICJSIjogOTUsICJSZXRyaWV2YWwgYXVnbWVudGVkIGdlbmVyYXRpb24iOiA4LCAiU1FMIjogNTIyLCAiU25vd2ZsYWtlIjogODQsICJTcGFyayI6IDIwLCAiU3RhdGlzdGljcyI6IDI1MiwgIlRhYmxlYXUiOiAxMDQsICJUZW5zb3JGbG93IjogMTE1LCAiZGJ0IjogNjcsICJzY2lraXQtbGVhcm4iOiAzNX0sICJ0aXRsZXMiOiB7IkFJIEVuZ2luZWVyIjogMTUsICJBY3R1YXJ5IjogMSwgIkFuYWx5c3QiOiAzNywgIkFuYWx5dGljcyBFbmdpbmVlciI6IDI5LCAiQW5hbHl0aWNzIExlYWQiOiAxMCwgIkFuYWx5dGljcyBNYW5hZ2VyIjogMTQsICJBcHBsaWVkIFNjaWVudGlzdCI6IDEyLCAiQnVzaW5lc3MgQW5hbHlzdCI6IDcsICJCdXNpbmVzcyBJbnRlbGxpZ2VuY2UgQW5hbHlzdCI6IDEsICJCdXNpbmVzcyBJbnRlbGxpZ2VuY2UgRW5naW5lZXIiOiAxLCAiRGF0YSBBbmFseXN0IjogMTIsICJEYXRhIEVuZ2luZWVyIjogMTcsICJEYXRhIFNjaWVuY2UgSW50ZXJuIjogNiwgIkRhdGEgU2NpZW5jZSBNYW5hZ2VyIjogOCwgIkRhdGEgU2NpZW50aXN0IjogMTEzLCAiRGVjaXNpb24gU2NpZW50aXN0IjogMSwgIkVjb25vbWlzdCI6IDEsICJFbmdpbmVlcmluZyBNYW5hZ2VyIjogMTEsICJGaW5hbmNlIE1hbmFnZXIiOiA0LCAiRmluYW5jaWFsIEFuYWx5c3QiOiAxLCAiRm9yd2FyZCBEZXBsb3llZCBFbmdpbmVlciI6IDYsICJNTCBJbmZyYXN0cnVjdHVyZSBFbmdpbmVlciI6IDQsICJNYWNoaW5lIExlYXJuaW5nIEVuZ2luZWVyIjogMTM3LCAiTWFjaGluZSBMZWFybmluZyBSZXNlYXJjaGVyIjogMywgIk1hY2hpbmUgTGVhcm5pbmcgU2NpZW50aXN0IjogMjIsICJNYXJrZXRpbmcgQW5hbHlzdCI6IDcsICJNYXJrZXRpbmcgTWFuYWdlciI6IDEwLCAiTWVtYmVyIG9mIFRlY2huaWNhbCBTdGFmZiI6IDE2LCAiT3BlcmF0aW9ucyBBbmFseXN0IjogNiwgIk9wZXJhdGlvbnMgTWFuYWdlciI6IDksICJPdGhlciB0aXRsZXMiOiAyNjYsICJQcm9kdWN0IEFuYWx5c3QiOiA4LCAiUHJvZHVjdCBNYW5hZ2VyIjogMTcsICJQcm9ncmFtIE1hbmFnZXIiOiAxMiwgIlF1YW50aXRhdGl2ZSBSZXNlYXJjaGVyIjogMTIsICJSZXNlYXJjaCBFbmdpbmVlciI6IDIzLCAiUmVzZWFyY2ggU2NpZW50aXN0IjogMjUsICJSZXNlYXJjaGVyIjogNywgIlJpc2sgQW5hbHlzdCI6IDMsICJTY2llbnRpc3QiOiAxMywgIlNvZnR3YXJlIEVuZ2luZWVyIjogODksICJTb2x1dGlvbnMgQXJjaGl0ZWN0IjogNywgIlN0YXRpc3RpY2lhbiI6IDcsICJTdHJhdGVneSAmIE9wZXJhdGlvbnMiOiAxNiwgIlN5c3RlbXMgRW5naW5lZXIiOiA5fX0sICJkYXRlIjogIjIwMjYtMTItMjYiLCAianVuaW9yIjogeyJhcmVhcyI6IHsiRXhwZXJpbWVudGF0aW9uICYgY2F1c2FsaXR5IjogMiwgIk1vZGVsIGV2YWx1YXRpb24iOiA0LCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9uIjogNiwgIlByb2R1Y3QgJiBidXNpbmVzcyBhbmFseXNpcyI6IDMsICJTdGF0aXN0aWNhbCBhbmFseXNpcyI6IDJ9LCAibGlua3MiOiB7IkV4cGVyaW1lbnRhdGlvbiAmIGNhdXNhbGl0eXxTb2Z0d2FyZSBFbmdpbmVlciI6IDIsICJNb2RlbCBldmFsdWF0aW9ufEZvcndhcmQgRGVwbG95ZWQgRW5naW5lZXIiOiAxLCAiTW9kZWwgZXZhbHVhdGlvbnxNYWNoaW5lIExlYXJuaW5nIEVuZ2luZWVyIjogMSwgIk1vZGVsIGV2YWx1YXRpb258T3RoZXIgdGl0bGVzIjogMSwgIk1vZGVsIGV2YWx1YXRpb258U29mdHdhcmUgRW5naW5lZXIiOiAxLCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufEFuYWx5c3QiOiAxLCAiTW9kZWxpbmcgJiBwcmVkaWN0aW9ufERhdGEgU2NpZW50aXN0IjogMSwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxNYWNoaW5lIExlYXJuaW5nIEVuZ2luZWVyIjogMSwgIk1vZGVsaW5nICYgcHJlZGljdGlvbnxTb2Z0d2FyZSBFbmdpbmVlciI6IDMsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8QW5hbHlzdCI6IDEsICJQcm9kdWN0ICYgYnVzaW5lc3MgYW5hbHlzaXN8RGF0YSBTY2llbnRpc3QiOiAxLCAiUHJvZHVjdCAmIGJ1c2luZXNzIGFuYWx5c2lzfE90aGVyIHRpdGxlcyI6IDEsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xEYXRhIFNjaWVudGlzdCI6IDEsICJTdGF0aXN0aWNhbCBhbmFseXNpc3xTY2llbnRpc3QiOiAxfSwgIm4iOiAxMiwgInByZWZlcnJlZCI6IHsiQVdTIjogMSwgIkFpcmZsb3ciOiAxLCAiTExNcyI6IDF9LCAicmVxdWVzdGVkIjogeyJBL0IgdGVzdGluZyI6IDEsICJBV1MiOiAxLCAiRG9ja2VyIjogMSwgIkt1YmVybmV0ZXMiOiAxLCAiTExNcyI6IDMsICJNYWNoaW5lIGxlYXJuaW5nIjogNSwgIlB5VG9yY2giOiAyLCAiUHl0aG9uIjogMTAsICJSIjogMSwgIlNRTCI6IDMsICJTdGF0aXN0aWNzIjogNiwgIlRlbnNvckZsb3ciOiAyfSwgInRpdGxlcyI6IHsiQW5hbHlzdCI6IDEsICJEYXRhIFNjaWVudGlzdCI6IDIsICJGb3J3YXJkIERlcGxveWVkIEVuZ2luZWVyIjogMSwgIk1hY2hpbmUgTGVhcm5pbmcgRW5naW5lZXIiOiAxLCAiT3RoZXIgdGl0bGVzIjogMiwgIlNjaWVudGlzdCI6IDEsICJTb2Z0d2FyZSBFbmdpbmVlciI6IDR9fSwgInRleHQiOiAyNTg4MX1dLCAicGFuZWwiOiAzNjksICJ2ZXJzaW9uIjogMX0=")));</script></body></html>
