@@ -15,6 +15,7 @@ uv run --locked --extra dashboard streamlit run app/streamlit_app.py
 - Follow **Open jobs over time** across all titles on the same hiring boards. Expand **Daily counts** for the original counts across all reporting boards. Each listing counts once per observation while open.
 - Trace responsibilities such as modeling, product analysis and dashboard maintenance to the names used in job ads. Expand the full title list to see counts and shares.
 - Follow requested skills, preferences and changes in job titles on common hiring boards. A single date establishes a baseline. The same listing can recur across days.
+- In **Before daily tracking**, choose a skill or title to see annual shares in the [USAJOBS federal archive](ATLAS.md#federal-reference-sample). The dashed line marks the start of daily observations. Download annual counts separately.
 - Use **Junior** to see explicitly marked entry-level openings. Export daily statistics for the selected group as CSV.
 
 The Atlas uses Greenhouse, Ashby and Lever, where descriptions are collected regardless of title. The [full collection report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history) also covers SmartRecruiters. Its title-selected descriptions are excluded from the Atlas. [Text signals](SEMANTICS.md) support classification.

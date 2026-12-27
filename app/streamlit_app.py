@@ -4,6 +4,7 @@ import json
 from urllib.request import urlopen
 
 import streamlit as st
+from federal_reference import dashboard_data
 from render import ROOT, assets, checked
 
 URL = "https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json"
@@ -41,7 +42,7 @@ def report():
             + data["days"][-1]["date"]
             + "."
         )
-    atlas(data=data, key="atlas")
+    atlas(data=dashboard_data(data), key="atlas")
 
 
 st.html("""<style>

@@ -82,9 +82,13 @@ def assets():
 
 
 def offline(series):
+    from app.federal_reference import dashboard_data
+
     html, css, js = assets()
     payload = base64.b64encode(
-        json.dumps(checked(series), ensure_ascii=True, sort_keys=True).encode()
+        json.dumps(
+            dashboard_data(checked(series)), ensure_ascii=True, sort_keys=True
+        ).encode()
     ).decode()
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'

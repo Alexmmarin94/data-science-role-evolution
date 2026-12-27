@@ -32,6 +32,19 @@ The first date establishes the baseline. From the second observation, hover, tap
 
 The dashboard shows the latest shares and percentage point changes from the first comparable observation. Trend lines use actual observation dates and independent scales. Changes are hidden when either endpoint has fewer than 20 matching jobs. An intermediate observation below that threshold breaks the line. A single date establishes a baseline. Shifts in shares cannot show that a particular employer renamed or replaced a job.
 
+### Federal reference sample
+
+**Before daily tracking** uses two public US Office of Personnel Management APIs, [Historic job announcements](https://developer.usajobs.gov/api-reference/get-api-historicjoa) and [Announcement text](https://developer.usajobs.gov/api-reference/get-api-announcementtext). The sample covers announcements opened from January 2022 through November 2026 in series 1515 (Operations Research), 1530 (Statistics) and 1560 (Data Science). The last year covers eleven months.
+
+1. Retrieve every page for each occupational series and opening year. Match metadata with text by USAJOBS control number. Count announcements listed under multiple series once.
+2. Keep ads with at least one US location. Within each year, collapse duplicate combinations of agency, US locations, normalized title text and description. An announcement may cover multiple vacancies.
+3. Use the summary, duties, qualifications and education sections. Remove repeated boilerplate by agency and year and apply the same responsibility, corroborating skill, title normalization and qualification rules as the daily report.
+4. Divide the number of matching announcements with the selected title or requested skill by all matching announcements opened that year. The selector includes recognized labels seen in either sample. Zero means no detected matches. Very small counts can vary sharply.
+
+This archive covers a selected group of federal occupations. Hiring policies, standardized education requirements and agency mix can influence the results. The daily sample begins on December 26, 2026 and covers open listings across a different set of employers. The dashed line separates these populations. The dashboard never calculates changes across that boundary or uses these annual observations to reconstruct daily volumes. The archive is shown for all levels only, with its own CSV.
+
+To reproduce the fixed reference sample with the semantic dependencies installed, run `python -m observatory.federal`. The command caches pages privately in `data/retrospective/federal/` and writes the validated counts to `app/federal.json`. New API responses may contain revisions to historical announcements. Daily collection and the Streamlit app use the bundled counts without contacting USAJOBS.
+
 ## Reproduce the report
 
 Run from the repository root with Python 3.12. The collector and semantic stage create the private inputs. Use the date of the local capture.

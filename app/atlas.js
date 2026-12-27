@@ -178,6 +178,62 @@ function drawAtlas(root, db) {
     };
     show(last);
   }
+
+  function drawArchive(){
+    if(!db.federal||level!=="all")return;
+    const target=document.createElement("div");
+    el("results").appendChild(target);
+    const years=db.federal.years;
+    const options=(key,label)=>{
+      const terms=new Set([...years,latest.all].flatMap(d=>Object.keys(d[key])));
+      terms.delete("Other titles");
+      return '<optgroup label="'+label+'">'+[...terms].sort().map(term=>
+        '<option value="'+key+'|'+term+'">'+term+'</option>').join("")+'</optgroup>';
+    };
+    target.innerHTML='<section class="box archive">'+
+      '<div class="row between archivehead"><div><h2>Before daily tracking</h2>'+
+      '<p class="sub">Choose a requested skill or job title to see its share of matching US federal postings.</p></div>'+
+      '<select aria-label="Requested skill or job title" id="atterm">'+options("requested","Requested skills")+options("titles","Job titles")+'</select></div>'+
+      '<div class="epochs"><div class="earlier"><div class="smallcaps">USAJOBS · Annual postings</div>'+
+      '<div id="atannual" class="annual"></div></div>'+
+      '<div class="current"><div class="smallcaps">Role Atlas · Open jobs</div>'+
+      '<div class="cut">Daily tracking began '+date(first.date)+'</div><div id="attoday"></div></div></div>'+
+      '<p class="sub">* 2026 covers January through November. USAJOBS includes federal ads opened each year in data science, statistics and operations research. The dashed line marks a change of source. Role Atlas measures open jobs across employers. A difference across the line cannot establish a market trend.</p>'+
+      '<div class="row between sources"><a href="https://developer.usajobs.gov/api-reference/get-api-announcementtext" target="_blank" rel="noopener">USAJOBS archive</a>'+
+      '<button class="link" id="atpastcsv">Download annual counts ↓</button></div></section>';
+    const select=el("term");
+    select.value="requested|Machine learning";
+    function render(){
+      const [key,name]=select.value.split("|");
+      const values=years.map(row=>row[key][name]||0);
+      const peak=Math.max(0.01,...years.map((row,i)=>values[i]/row.n));
+      const label=key==="requested"?"Requested skill":"Job title";
+      el("annual").setAttribute("role","group");
+      el("annual").setAttribute("aria-label",label+" · "+name);
+      el("annual").innerHTML=years.map((row,i)=>{
+        const n=values[i];
+        return '<div class="period"><div class="column"><span style="height:'+100*n/row.n/peak+'%"><b>'+pct(n,row.n)+'</b></span></div>'+
+          '<strong>'+row.year+(row===years.at(-1)?"*":"")+'</strong><small>'+fmt(n)+' of '+fmt(row.n)+'</small></div>';
+      }).join("");
+      const n=latest.all[key][name]||0;
+      el("today").innerHTML='<div class="todaypct">'+pct(n,latest.all.n)+'</div>'+
+        '<div>'+fmt(n)+' of '+fmt(latest.all.n)+' open jobs</div><div class="sub">'+date(latest.date)+'</div>';
+    }
+    if(select.selectedIndex<0)select.selectedIndex=0;
+    select.onchange=render;
+    render();
+    el("pastcsv").onclick=()=>{
+      const rows=[["source","opened_from","opened_through","matched_ads","measure","label","ads","share_percent"]];
+      for(const row of years){
+        const end=row.year===years.at(-1).year?db.federal.through:row.year+"-12-31";
+        for(const option of select.options){
+          const [key,name]=option.value.split("|"), n=row[key][name]||0;
+          rows.push(["USAJOBS",row.year+"-01-01",end,row.n,key,name,n,(100*n/row.n).toFixed(3)]);
+        }
+      }
+      download(rows,"usajobs-annual-"+db.federal.through+".csv");
+    };
+  }
   function trend(g){
     if (db.days.length===1) return "";
     const start=first[level];
@@ -209,6 +265,7 @@ function drawAtlas(root, db) {
     if(!g.n){
       target.innerHTML='<div class="box empty">No matching '+(level==="junior"?"junior ":"")+'jobs were identified in this observation.</div><div id="atvolume"></div>';
       drawVolume();
+      drawArchive();
       return;
     }
     const conventional=g.titles["Data Scientist"]||0;
@@ -228,6 +285,7 @@ function drawAtlas(root, db) {
       (new Set([...rank(g.requested),...rank(g.preferred)]).size>8?toggle("more","View all skills"):"")+
       '</div><div class="box insights"><div class="inner"><h2>What the work involves</h2><p class="sub">Share of jobs with each responsibility. Activities overlap.</p><div style="height:8px"></div>'+
       duties.map(a=>highlight(a,colors[a],pct(g.areas[a],g.n))).join("")+'</div><div class="highlights"><b>'+fmt(g.areas[duties[0]]-(g.links[duties[0]+"|Data Scientist"]||0))+' of '+fmt(g.areas[duties[0]])+'</b> jobs involving '+duties[0].toLowerCase()+' use a title other than Data Scientist.</div></div></div>';
+    drawArchive();
     drawVolume();
     wireMap(g,map);
     disclosure("titles",allText,"Hide title list",showTitles,v=>{showTitles=v;el("table").innerHTML=v?table(g):"";});
@@ -244,11 +302,14 @@ function drawAtlas(root, db) {
       for(const field of ["titles","areas","requested","preferred"])
         for(const [name,n] of Object.entries(g[field]))rows.push([d.date,level,d.text,g.n,field,name,n,(100*n/g.n).toFixed(3),"","",""]);
     }
+    download(rows,"data-science-"+level+"-"+latest.date+".csv");
+  };
+  function download(rows,name){
     const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
     const blob=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
     const a=document.createElement("a");
-    a.href=blob;a.download="data-science-"+level+"-"+latest.date+".csv";a.click();
+    a.href=blob;a.download=name;a.click();
     setTimeout(()=>URL.revokeObjectURL(blob),1000);
-  };
+  }
   draw();
 }
