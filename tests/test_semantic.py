@@ -236,13 +236,3 @@ def test_publish_uses_exact_retained_report(tmp_path, monkeypatch):
     (tmp_path / "semantic" / f"{day}.json").write_text("invalid")
     publish(tmp_path, day, dest)
     assert json.loads(stored.read_text()) == a
-
-
-def test_chart_contains_only_aggregate_data():
-    pytest.importorskip("numpy")
-    from observatory.semantic.report import interactive
-
-    page = interactive(sample()[0])
-    assert '"Data science":{"n":20' in page
-    assert "secret-" not in page and "example.com" not in page
-    assert "__DAY__" not in page and "__PROFILES__" not in page

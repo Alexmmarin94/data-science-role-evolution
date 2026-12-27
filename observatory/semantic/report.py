@@ -2,7 +2,6 @@
 
 import json
 from collections import Counter
-from pathlib import Path
 
 from observatory.signals import ROLES
 
@@ -156,36 +155,6 @@ def comparison(before, after, snapshots=None):
     return lines
 
 
-def contrasts(c):
-    roles = [DS, "Machine learning", "AI engineering", "Data & product analytics"]
-    roles = [r for r in roles if c[r, "ads"] >= 20]
-    if len(roles) < 2:
-        return []
-    lines = [
-        "## How profiles differ",
-        "",
-        "Shares use described ads within each title family. Skills combine requirements and qualifications, including alternatives. Duties use the semantic classifier.",
-        "",
-        "| Signal | " + " | ".join(f"{r} ({c[r, 'ads']:,})" for r in roles) + " |",
-        "|---|" + "---:|" * len(roles),
-    ]
-    for kind, fields in [
-        ("Skill", ["Python", "SQL", "Statistics", "Machine learning", "LLMs"]),
-        ("Duty", list(CUES)),
-    ]:
-        for name in fields:
-            cells = []
-            for r in roles:
-                n = (
-                    c[r, name, "required"] + c[r, name, "qualification"]
-                    if kind == "Skill"
-                    else c[r, name]
-                )
-                cells.append(f"{n / c[r, 'ads']:.1%}")
-            lines.append(f"| {kind} · {name} | " + " | ".join(cells) + " |")
-    return [*lines, ""]
-
-
 def markdown(report, previous=None, snapshots=None):
     day = report["date"]
     c = totals(report)
@@ -193,7 +162,7 @@ def markdown(report, previous=None, snapshots=None):
     matched = sum(c[k, "with_duty"] for k in FAMILIES)
     outside = sum(c[k, "with_duty"] for k in FAMILIES - set(ROLES))
     lines = [
-        f"# Data science work in US job ads · {day}",
+        f"# Supporting text analysis · {day}",
         "",
         (
             f"**{matched:,} of {n:,} described ads** contain a likely responsibility in one or more tracked areas. "
@@ -202,9 +171,8 @@ def markdown(report, previous=None, snapshots=None):
             "These overlaps alone cannot establish that jobs have moved."
         ),
         "",
-        f"[Download the interactive comparison in Spanish](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/semantic/compare.html) · [Counts by board]({day}.json) · [Method and caveats](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/SEMANTICS.md)",
+        f"[Open the work-based report](../atlas/) · [Counts by board]({day}.json) · [Method and caveats](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/SEMANTICS.md)",
         "",
-        *contrasts(c),
         "## Where the work appears",
         "",
         (
@@ -283,26 +251,6 @@ def markdown(report, previous=None, snapshots=None):
     return "\n".join(lines) + "\n"
 
 
-def interactive(report):
-    """Populate an offline chart from fixed labels and aggregate counts only."""
-    c = totals(report)
-    profiles = {
-        role: {
-            "n": c[role, "ads"],
-            "tasks": {task: c[role, task] for task in CUES},
-            "skills": {
-                skill: {label: c[role, skill, label] for label in PRIORITY}
-                for skill in SKILLS
-            },
-        }
-        for role in sorted(FAMILIES)
-        if c[role, "ads"]
-    }
-    template = Path(__file__).with_name("compare.html").read_text()
-    data = json.dumps(profiles, separators=(",", ":")).replace("<", r"\u003c")
-    return template.replace("__PROFILES__", data).replace("__DAY__", report["date"])
-
-
 def publish(data, day, destination):
     from observatory.fetch import panel
     from observatory.publish import validate as validate_coverage
@@ -335,4 +283,3 @@ def publish(data, day, destination):
     target.write_text(json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n")
     if target == max(folder.glob("????-??-??.json")):
         (folder / "README.md").write_text(text)
-        (folder / "compare.html").write_text(interactive(report))

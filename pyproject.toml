@@ -10,6 +10,9 @@ semantic = [
     "onnxruntime>=1.20,<2",
     "tokenizers>=0.21,<1",
 ]
+dashboard = [
+    "streamlit>=1.69,<2",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.11"]

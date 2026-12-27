@@ -1,8 +1,6 @@
-# Data science work across titles
+# Supporting text analysis
 
-[Latest report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/semantic) · [Download the Spanish comparison](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/semantic/compare.html)
-
-Save the HTML file and open it locally. Choose any two title families and switch between responsibilities, qualifications and other skill contexts. The file contains aggregate counts and runs offline. Each chart uses one observation date.
+The [Data Science Atlas](ATLAS.md) uses the per-listing duty and skill signals described here before grouping by title. The [supplementary report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/semantic) describes the wider collection. Its title-selected statistics have different denominators.
 
 ## How to interpret the series
 
@@ -42,6 +40,6 @@ OPENBLAS_NUM_THREADS=1 .venv/bin/python -m observatory.semantic 2026-12-26
 .venv/bin/python -m observatory.semantic 2026-12-26 --publish /path/to/history-checkout
 ```
 
-The first encoder run downloads the two pinned files to `data/minilm/`. Subsequent runs reuse verified files. The analysis writes private evidence and skill context Parquet files under `data/semantic/` for local checks. The `--publish` command writes files locally, checks the original public report against the retained daily observation, and validates counts, known labels and denominators. Only the aggregate JSON, summary and self-contained chart belong under `semantic/` on the history branch.
+The first encoder run downloads the two pinned files to `data/minilm/`. Subsequent runs reuse verified files. The analysis writes private evidence and skill context Parquet files under `data/semantic/` for local checks. The `--publish` command writes files locally, checks the original public report against the retained daily observation, and validates counts, known labels and denominators. Only the aggregate JSON and summary belong under `semantic/` on the history branch.
 
 On GitHub Actions the base report is published first, so a model download or inference failure leaves basic coverage available. A repeat run with different base statistics from the retained day skips semantic publication. Review the date at the top of each report. Hosted runners discard posting-level evidence at the end of the run.

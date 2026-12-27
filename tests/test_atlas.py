@@ -1,0 +1,197 @@
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from app.render import checked, offline
+from observatory.atlas import series, validate
+from observatory.cohort import classify_ads, is_junior, occupation, responsibilities
+
+BOARD = "greenhouse/example"
+DAY = "2026-12-26"
+
+
+def example(day=DAY, title="Senior Product Analyst"):
+    coverage = {
+        "date": day,
+        "boards": {
+            BOARD: {"status": "ok", "described": 2},
+            "smartrecruiters/biased": {"status": "ok", "described": 1},
+            "lever/down": {"status": "unavailable"},
+        },
+    }
+    desc = "Analyze product metrics with SQL. Maintain dashboards in Tableau. Contact person@example.com"
+    frame = pl.DataFrame(
+        [
+            (BOARD, "secret-1", True, desc, title),
+            (BOARD, "secret-2", True, "Promote office equipment.", "Data Scientist"),
+            (BOARD, "secret-3", False, desc, "Data Scientist"),
+            (BOARD, "secret-4", True, "", "Data Scientist"),
+            ("smartrecruiters/biased", "secret-5", True, desc, title),
+        ],
+        schema=["board", "job_id", "canonical", "description", "title"],
+        orient="row",
+    )
+    skill_rows = pl.DataFrame(
+        [
+            (BOARD, i, s, label)
+            for i in ("secret-1", "secret-2", "secret-3", "secret-4")
+            for s, label in (
+                ("SQL", "qualification"),
+                ("Tableau", "work"),
+                ("R", "preferred"),
+            )
+        ],
+        schema=["board", "job_id", "skill", "context"],
+        orient="row",
+    )
+    return classify_ads(frame, pl.DataFrame(), skill_rows, coverage), coverage
+
+
+def test_select_before_title_count_once_and_protect_text():
+    report, coverage = example()
+    validate(report, coverage)
+    assert set(report["boards"]) == {BOARD}
+    group = report["boards"][BOARD]["all"]
+    assert group["titles"] == {"Product Analyst": 1}
+    assert group["requested"] == {"SQL": 1}
+    assert group["preferred"] == {"R": 1}
+    assert sum(group["areas"].values()) == 2 and group["n"] == 1
+    assert group["links"]["Dashboards & reporting|Product Analyst"] == 1
+    for secret in ("person@example.com", "secret-1", "Senior Product Analyst"):
+        assert secret not in json.dumps(report)
+    renamed, _ = example(title="Junior Data Scientist")
+    assert renamed["boards"][BOARD]["junior"]["n"] == 1
+    assert renamed["boards"][BOARD]["all"]["areas"] == group["areas"]
+    assert renamed["boards"][BOARD]["all"]["titles"] == {"Data Scientist": 1}
+
+
+@pytest.mark.parametrize(
+    ("work", "skills", "expected"),
+    [
+        (
+            "Maintain dashboards for operations",
+            {"Tableau": "work"},
+            "Dashboards & reporting",
+        ),
+        (
+            "Train machine learning models with Python",
+            {"Python": "work"},
+            "Modeling & prediction",
+        ),
+        (
+            "Analyze user behavior with SQL",
+            {"SQL": "required"},
+            "Product & business analysis",
+        ),
+        (
+            "Design A/B tests for retention",
+            {"SQL": "qualification", "A/B testing": "work"},
+            "Experimentation & causality",
+        ),
+    ],
+)
+def test_work_spans_multiple_specialties(work, skills, expected):
+    assert expected in responsibilities(work, set(), skills)
+
+
+def test_activity_and_corroborating_skills_are_needed():
+    assert not responsibilities(
+        "View dashboards to track sales.", set(), {"Tableau": "work"}
+    )
+    assert not responsibilities("Maintain dashboards.", set(), {"Tableau": "preferred"})
+    assert not responsibilities("We build ML models.", set(), {"Python": "required"})
+    assert not responsibilities(
+        "Run regression tests.", set(), {"Python": "qualification"}
+    )
+    assert not responsibilities(
+        "Build AI agents.", {"Generative AI systems"}, {"Python": "required"}
+    )
+    assert not responsibilities(
+        "Design laboratory experiments.",
+        set(),
+        {"Python": "work", "Statistics": "required"},
+    )
+    assert not responsibilities("No duties.", {"Data pipelines"}, {"SQL": "required"})
+    assert "Modeling & prediction" in responsibilities(
+        "", {"Predictive modeling"}, {"Python": "required", "Machine learning": "work"}
+    )
+
+
+def test_junior_is_explicit_and_never_assumed():
+    assert all(
+        is_junior(t)
+        for t in [
+            "Data Scientist I",
+            "Junior Analyst",
+            "Jr. Data Analyst",
+            "New Grad Software Engineer",
+        ]
+    )
+    assert not any(
+        is_junior(t)
+        for t in [
+            "Data Scientist II",
+            "Analyst",
+            "Data Science Intern",
+            "Senior Analyst I",
+        ]
+    )
+    assert occupation("Senior Data Scientist, Finance") == "Data Scientist"
+    assert occupation("New title nobody expected") == "Other titles"
+
+
+@pytest.mark.parametrize(
+    "damage", ["unknown", "count", "title", "skills", "level", "flow", "extra"]
+)
+def test_output_boundary(damage):
+    report, coverage = example()
+    board = report["boards"][BOARD]
+    group = board["all"]
+    if damage == "unknown":
+        group["titles"] = {"secret-1": 1}
+    if damage == "count":
+        group["n"] = True
+    if damage == "title":
+        group["titles"]["Analyst"] = 1
+    if damage == "skills":
+        group["preferred"]["SQL"] = 1
+    if damage == "level":
+        board["junior"]["n"] = 2
+    if damage == "flow":
+        group["links"].clear()
+    if damage == "extra":
+        report["raw"] = "text"
+    with pytest.raises(ValueError):
+        validate(report, coverage)
+
+
+def test_shared_boards_only_and_no_fake_dates():
+    a, _ = example()
+    b, _ = example("2026-12-27")
+    b["boards"]["ashby/new"] = deepcopy(a["boards"][BOARD])
+    actual = series([b, a])
+    assert [day["all"]["n"] for day in actual["days"]] == [1, 1]
+    assert actual["panel"] == 1
+    assert len(series([a])["days"]) == 1
+    with pytest.raises(ValueError):
+        series([a, a])
+    b["version"] += 1
+    with pytest.raises(ValueError):
+        series([a, b])
+    b["version"] -= 1
+    del b["boards"][BOARD]
+    with pytest.raises(ValueError):
+        series([a, b])
+
+
+def test_app_validates_and_exports_only_counts():
+    saved = json.loads(Path("app/baseline.json").read_text())
+    page = offline(saved)
+    assert "drawAtlas(" in page and "Junior" in page and "Data science" in page
+    assert "secret-1" not in page
+    saved["days"][0]["all"]["titles"]["<img src=x>"] = 1
+    with pytest.raises(ValueError):
+        checked(saved)

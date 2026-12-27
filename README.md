@@ -1,22 +1,22 @@
 # Data Science Role Evolution
 
-How does data science work change as employers adopt AI? This observatory follows US job postings across industries, including positions outside conventional data science titles.
+**How are employers naming data science work, and which skills do they ask for?** Role Atlas finds analytical work in US job descriptions across occupations. It reads the job title only after a listing qualifies.
 
-[Responsibilities and skill context](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/semantic) · [Latest daily report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history) · [Collection runs](https://github.com/Alexmmarin94/data-science-role-evolution/actions/workflows/collect.yml) · [Board panel](configs/boards.csv)
+[Latest Atlas report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive HTML](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Method](ATLAS.md) · [Collection runs](https://github.com/Alexmmarin94/data-science-role-evolution/actions/workflows/collect.yml)
 
-## Questions the data can answer
+## Explore the dashboard
 
-- Which title families advertise the work? Compare the share of ads for data science, applied science, ML engineering and related roles.
-- Which skills appear in ads for a given role? Divide mentions by the number of ads with a description for that role.
-- Where else do tasks such as experimentation and causal inference appear? Compare responsibilities by title and the share of matches outside Data science. These measures need review before inferring a shift in responsibility.
+Save the HTML file and open it in a browser, or launch the English Streamlit app for the latest public series. No API key or private archive is needed.
 
-A single day establishes a baseline. Each snapshot measures listings visible at collection time. Ads can persist across days and a single listing can cover multiple openings. To compare dates, keep the same method version, intersect successful boards and check text coverage. Daily counts cannot be summed to estimate new jobs.
+```bash
+uv run --locked --extra dashboard streamlit run app/streamlit_app.py
+```
 
-## Explore the work behind the titles
+- Trace responsibilities such as modeling, product analysis and dashboard maintenance to the names used in job ads. Expand the full title list to see counts and shares.
+- Follow requested skills, preferences and changes in job titles on common hiring boards. A single date establishes a baseline. The same listing can recur across days.
+- Use **Junior** to see explicitly marked entry-level openings. Export daily statistics for the selected group as CSV.
 
-[Download the interactive comparison in Spanish](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/semantic/compare.html) and open it locally. Choose two title families to compare nine responsibilities and 26 skills as percentages of ads with descriptions. Separate minimum requirements, general qualifications, preferences, on-the-job use and other mentions.
-
-The [semantic analysis](SEMANTICS.md) uses local CPU inference for duties and contextual rules for skills. It runs after the basic report and publishes a separate series. Once there are two comparable dates, the summary tracks title shares, the distribution of work and Data science qualifications across common boards.
+The Atlas uses Greenhouse, Ashby and Lever, where descriptions are collected regardless of title. The [full collection report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history) also covers SmartRecruiters. Its title-selected descriptions are excluded from the Atlas. [Text signals](SEMANTICS.md) support classification.
 
 ## Collect locally
 
@@ -80,7 +80,7 @@ Requests are spaced by at least one second per host, with bounded concurrency, t
 
 ## Daily automation
 
-[GitHub Actions](.github/workflows/collect.yml) schedules collection at **06:23 UTC** on the default branch. GitHub may delay runs. Manual runs use **Run workflow** on main. Relevant pushes exercise four live boards and run offline tests. The scheduled and manual paths process the entire panel.
+[GitHub Actions](.github/workflows/collect.yml) schedules collection at **06:23 UTC** on the default branch. GitHub may delay runs. Manual runs use **Run workflow** on main. Relevant pushes run tests, exercise four live boards and build the work-based sample. The scheduled and manual paths process the entire panel.
 
 The workflow validates the aggregate schema and writes one JSON file per UTC day and a current summary on the **history** branch. The first snapshot of the day is retained unless a later run has more successful boards. Below 90% board availability, publication stops. Check the workflow log and the per-board status before drawing comparisons. Changes in a single large board can materially affect totals.
 

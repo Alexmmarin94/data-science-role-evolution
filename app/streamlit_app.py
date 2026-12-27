@@ -1,0 +1,53 @@
+"""Run with streamlit run app/streamlit_app.py. No credentials or raw ads needed."""
+
+import json
+from urllib.request import urlopen
+
+import streamlit as st
+from render import ROOT, assets, checked
+
+URL = "https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json"
+st.set_page_config(page_title="Role Atlas · Data science", page_icon="◈", layout="wide")
+
+
+@st.cache_data(ttl=900, show_spinner=False)
+def fetch():
+    with urlopen(URL, timeout=8) as response:
+        return checked(json.load(response))
+
+
+html, css, js = assets()
+atlas = st.components.v2.component(
+    "role_atlas",
+    html=html,
+    css=css,
+    js=js
+    + """
+    export default function({parentElement, data}) {
+        drawAtlas(parentElement.querySelector("#atlas"), data);
+    }
+    """,
+)
+
+
+@st.fragment(run_every="30m")
+def report():
+    try:
+        data = fetch()
+    except (OSError, KeyError, TypeError, ValueError, AttributeError):
+        data = checked(json.loads((ROOT / "baseline.json").read_text()))
+        st.info(
+            "The live feed is unavailable. Showing the saved snapshot from "
+            + data["days"][-1]["date"]
+            + "."
+        )
+    atlas(data=data, key="atlas")
+
+
+st.html("""<style>
+[data-testid="stHeader"], [data-testid="stToolbar"] {display:none}
+[data-testid="stMainBlockContainer"] {max-width:none;padding:0}
+[data-testid="stAppViewContainer"] {background:#f7f8fb}
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] {gap:0}
+</style>""")
+report()

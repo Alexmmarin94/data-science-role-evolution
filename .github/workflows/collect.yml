@@ -9,6 +9,8 @@ on:
     paths:
       - '.github/workflows/collect.yml'
       - 'observatory/**'
+      - 'app/**'
+      - '.streamlit/**'
       - 'tests/**'
       - 'configs/boards.csv'
       - 'pyproject.toml'
@@ -77,14 +79,20 @@ jobs:
           .venv/bin/python -m pytest -q tests/test_semantic.py
           day=$(basename data/reports/*.json .json)
           .venv/bin/python -m observatory.semantic "$day"
+      - name: Identify data science work before reading job titles
+        run: |
+          day=$(basename data/reports/*.json .json)
+          .venv/bin/python -m observatory.atlas "$day"
       - name: Publish only validated semantic aggregates
         if: github.event_name != 'push'
         run: |
           day=$(basename data/reports/*.json .json)
           .venv/bin/python -m observatory.semantic "$day" --publish published
+          .venv/bin/python -m observatory.atlas "$day" --publish published
           cd published
-          if test ! -f "semantic/$day.json"; then exit 0; fi
-          git add -- "semantic/$day.json" semantic/README.md semantic/compare.html
+          if test ! -f "atlas/$day.json"; then exit 0; fi
+          git add -- "semantic/$day.json" semantic/README.md
+          git add -- "atlas/$day.json" atlas/README.md atlas/series.json atlas/atlas.html
           if ! git diff --cached --quiet; then
             git commit -m "Update responsibility and skill counts for $day"
             git push origin HEAD:history

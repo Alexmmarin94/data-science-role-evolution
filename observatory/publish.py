@@ -105,7 +105,7 @@ def overview(report):
         ),
         "",
         (
-            "[Explore responsibilities and skill context](semantic/) · "
+            "[Data Science Atlas](atlas/) · [Text signals](semantic/) · "
             f"[Download counts by board and role]({day}.json) · "
             "[Methods and code](https://github.com/Alexmmarin94/data-science-role-evolution/tree/main)"
         ),

@@ -1,0 +1,33 @@
+<div id="atlas">
+  <div class="barhead"><div class="wrap row between top">
+    <div class="row brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <path fill="#5547de" d="M1 6Q18 6 18 18T35 30V20Q25 20 25 12T1 0Z"/>
+        <path fill="#9184f5" d="M1 13Q13 13 13 21T35 36V32Q17 32 17 20T1 8Z"/>
+        <path fill="#5445d9" d="M1 16Q10 16 10 23T22 36H11Q1 35 1 27Z"/>
+      </svg>Role Atlas
+    </div>
+    <div class="row stamp">
+      <span class="region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>United States</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><time id="atdate"></time></span>
+      <button id="atcsv" class="export" title="Download daily aggregate counts" aria-label="Download daily aggregate counts as CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Export CSV</span></button>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div class="row between intro">
+      <div><h1>Data science, <em>by any name.</em></h1>
+        <p>Track the titles and skills employers use for traditional data science work.</p></div>
+      <div class="switch" role="group" aria-label="Seniority"><button id="atall" aria-pressed="true">All levels</button><button id="atjunior" aria-pressed="false">Junior</button></div>
+    </div>
+    <div id="atresults"></div>
+    <div class="foot">
+      <details><summary>How are jobs selected?</summary>
+        <p id="atmethod"></p>
+        <p>We look for analytical work and supporting skills in English descriptions. Local language models and rules detect responsibilities. Only then do we read the job title. Titles are normalized to a fixed vocabulary, so “Senior Data Scientist, Growth” counts as Data Scientist. Unrecognized names stay in “Other titles”.</p>
+        <p>Each listing counts once per day. Junior includes explicit junior, entry-level, early-career, new graduate and level I titles, excluding internships and senior or managerial titles. Missing seniority is never assumed to mean junior.</p>
+        <p>Skills used for selection can appear more often in this sample. The rules can miss relevant jobs or include related roles. The same posting may appear on several days. Shifts in shares describe this panel and cannot establish that an employer renamed a role.</p>
+      </details>
+      <div class="row between"><span id="atfoot"></span><a href="https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md" target="_blank" rel="noopener">Method &amp; source code</a></div>
+    </div>
+  </div>
+</div>
