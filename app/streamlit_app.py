@@ -18,6 +18,7 @@ def fetch(url, version):
 
 
 html, css, js = assets()
+descriptions = json.loads((ROOT / "role_descriptions.json").read_text())
 atlas = st.components.v2.component(
     "role_atlas",
     html=html,
@@ -42,7 +43,7 @@ def report():
             + data["days"][-1]["date"]
             + "."
         )
-    atlas(data=dashboard_data(data), key="atlas")
+    atlas(data={**dashboard_data(data), "roleDescriptions": descriptions}, key="atlas")
 
 
 st.html("""<style>

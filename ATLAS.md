@@ -2,7 +2,7 @@
 
 [Latest counts](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Daily series](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json)
 
-**How many open jobs involve work traditionally done by data scientists? How do their titles and qualifications change?** We follow one set of responsibilities across all occupations. On a desktop or phone, select either side of the flow chart to trace its connections. The optional Junior view uses the same work criteria.
+**How many open jobs involve work traditionally done by data scientists? How do their titles and qualifications change?** We follow one set of responsibilities across all occupations. Select a responsibility to trace its connections or a job title to open its profile. The optional Junior view uses the same work criteria.
 
 ## How a listing enters the sample
 
@@ -22,11 +22,17 @@ The flow charts show up to eight activities. The six core areas above determine 
 
 The main chart shows the ten most frequent recognized titles, with alphabetical tie breaks. **More titles** opens a second chart of the remaining titles with at least five jobs each. If only one additional title qualifies, it appears directly in the main chart. The cutoff is a display choice. Rarer titles outside the top ten share a block with unclassified jobs. **View all titles** lists every recognized title separately and preserves the original **Other titles** count.
 
-Each chart has its own ribbon scale. In the second chart, the counts on both sides use only those additional titles. To reduce crossing, the titles are ordered by the average position of the activities they connect to, weighted by job count. Selecting a label in either chart updates the opposite column within that chart.
+Each chart has its own ribbon scale. In the second chart, the counts on both sides use only those additional titles. To reduce crossing, the titles are ordered by the average position of the activities they connect to, weighted by job count. Hover over a label to see connected counts on the opposite side.
 
-Requested skills combine explicit requirements with other qualifications, including alternatives. Preferred-only skills are shown separately. Work-only and incidental mentions contribute nothing to requested skill counts. The selection criteria favor measurable analytical tools and can affect their apparent prevalence. The vocabulary and English-language heuristics can omit jobs or include adjacent work. The classifier is exploratory and has no independent whole-ad accuracy estimate.
+### Role profiles
+
+Select a named title in either flow chart or **View all titles**. The introduction comes from a [short editorial description](app/role_descriptions.json) of the occupation. The numbers use only matching listings at the selected seniority level. Close the profile or press Escape to return to the title.
+
+The line tracks daily open jobs with that normalized title across common boards. Zero means no matching listing on an observed day. A gap means there was no observation. The responsibility bars use the latest observed day. Each percentage divides the number of listings linking that duty to the title by the total open listings with that title. Percentages can sum to more than 100%. The all-levels profile keeps earlier USAJOBS announcements in a separate section.
 
 ### Topics and qualifications
+
+Requested skills combine explicit requirements with other qualifications, including alternatives. Preferred-only skills are shown separately. Work-only and incidental mentions contribute nothing to requested skill counts. The selection criteria favor measurable analytical tools and can affect their apparent prevalence. The vocabulary and English-language heuristics can omit jobs or include adjacent work. The classifier is exploratory and has no independent whole-ad accuracy estimate.
 
 In **Skills & titles over time**, each row shows the share of selected ads in a period. Expand a row for raw counts. The five green points track the federal sample only. Each line starts its scale at zero and uses its own maximum. Shading increases with the share. The purple column shows the latest open jobs. After a second comparable daily observation, expanding a row also shows the daily trend on common boards when both endpoints have at least 20 matches.
 

@@ -57,6 +57,75 @@ function drawAtlas(root, db) {
     return {primary,more:secondary,rare};
   }
 
+  function profileArchive(title){
+    if(level!=="all"||!db.federal)return "";
+    const years=db.federal.years;
+    const total=sum(years.map(r=>r.n));
+    const hits=sum(years.map(r=>r.titles[title]||0));
+    if(!hits)return '<p class="archive-note">USAJOBS · This title did not appear in the '+fmt(total)+' selected federal postings from Jan 2022 through Nov 2026.</p>';
+    return '<details class="archive-note"><summary>Earlier federal postings · USAJOBS</summary>'+
+      '<p>Counts and shares of selected federal announcements with this title each year. This sample covers three occupations through November 2026 and cannot be compared directly with daily open jobs.</p>'+
+      '<div class="archive-years">'+years.map(r=>{
+        const n=r.titles[title]||0;
+        return '<div><span>'+r.year+'</span><b>'+fmt(n)+'</b><span>'+pct(n,r.n)+'</span></div>';
+      }).join("")+'</div></details>';
+  }
+
+  function showProfile(title,opener,onClose){
+    const dialog=el("profile"), g=latest[level], total=g.titles[title];
+    const counts=db.days.map(d=>d[level].titles[title]||0);
+    const duties=Object.entries(activity).map(([key,[name,color]])=>({
+      name,color,n:g.links[key+"|"+title]||0
+    })).filter(r=>r.n).sort((a,b)=>b.n-a.n);
+    const jobs=fmt(total)+(total===1?" open job":" open jobs");
+    const bars=duties.map(({name,color,n})=>
+      '<div class="duty"><span>'+name+'</span><span class="duty-value">'+fmt(n)+' <b>'+pct(n,total)+'</b></span>'+
+      '<div class="track"><span style="width:'+100*n/total+'%;background:'+color+'"></span></div></div>'
+    ).join("");
+    dialog.innerHTML='<header class="profile-head"><div><div class="smallcaps">Role profile · United States · '+(level==="junior"?"Junior":"All levels")+'</div>'+
+      '<h2 id="atprofiletitle"></h2></div><button id="atdismiss" aria-label="Close role profile" autofocus>'+
+      '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4"/></svg></button></header>'+
+      '<div class="profile-body"><p id="atdescription"></p>'+
+      '<div class="profile-grid"><section class="profile-trend"><h3>Open jobs over time</h3>'+
+      '<div class="row between"><div><strong>'+fmt(total)+'</strong><span> on '+date(latest.date)+'</span></div>'+
+      '<span class="share">'+pct(total,g.n)+' of '+fmt(g.n)+' jobs</span></div>'+
+      '<div id="atroleplot"></div></section>'+
+      '<section class="profile-work"><h3>Responsibilities</h3><p class="sub">'+jobs+' · '+date(latest.date)+'</p>'+
+      bars+'<p class="profile-note">A job can include several responsibilities.'+
+      (total<20?' This small sample can shift with a single listing.':'')+'</p></section></div>'+
+      profileArchive(title)+'</div>';
+    el("profiletitle").textContent=title;
+    el("description").textContent=db.roleDescriptions?.[title]||"These jobs involve data science work. The breakdown shows the activities employers describe for this title.";
+    const plot=el("roleplot");
+    if(counts.length===1){
+      plot.innerHTML='<p class="profile-note">First observation. The trend will appear after the next capture.</p>';
+    }else{
+      const change=total-counts[0];
+      const delta=change===0?"Same count as ":(change>0?"+":"")+fmt(change)+(Math.abs(change)===1?" job":" jobs")+" since ";
+      plot.innerHTML='<div class="profile-change">'+delta+date(first.date)+'</div>'+
+        '<div class="graph" role="slider" tabindex="0" aria-label="Daily open jobs for this title"></div>'+
+        '<div class="row between profile-reading"><span></span><b></b></div>';
+      const reading=plot.querySelector(".profile-reading");
+      countChart(plot.querySelector(".graph"),counts,(i,n)=>{
+        reading.firstChild.textContent=date(db.days[i].date);
+        reading.lastChild.textContent=fmt(n)+(n===1?" open job":" open jobs");
+      });
+    }
+    el("dismiss").onclick=()=>dialog.close();
+    dialog.onclick=e=>{
+      if(e.target!==dialog)return;
+      const rect=dialog.getBoundingClientRect();
+      if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
+    };
+    dialog.onclose=()=>{
+      dialog.replaceChildren();
+      if(onClose)onClose();
+      opener.focus({preventScroll:true});
+    };
+    dialog.showModal();
+    dialog.scrollTop=0;
+  }
+
   function drawMap(mount,g,roles){
     // Recompute the left column within each chart. A title can have several
     // duties, so ribbon totals differ from the unique jobs printed on the right.
@@ -97,7 +166,7 @@ function drawAtlas(root, db) {
       svg+='<path d="'+path+'" data-i="'+i+'" data-j="'+j+'" fill="'+a.color+'" opacity=".41"><title>'+a.name+' · '+r.name+' · '+fmt(count)+'</title></path>';
     }));
     [left,right].forEach((side,s)=>side.forEach((d,i)=>{
-      svg+='<rect x="'+(s?473:0)+'" y="'+d.y+'" height="'+d.h+'" width="7" rx="2" fill="'+(s?"#64718c":areas[i].color)+'"/>';
+      svg+='<rect data-side="'+s+'" data-index="'+i+'" x="'+(s?473:0)+'" y="'+d.y+'" height="'+d.h+'" width="7" rx="2" fill="'+(s?"#64718c":areas[i].color)+'"/>';
     }));
     mount.innerHTML='<div class="charthead"><span>Responsibilities</span><span>Job titles <b>Jobs</b></span></div>'+
       '<div class="flow" style="--height:'+H+'px"><div class="side start">'+areas.map((a,i)=>label(left[i],a)).join("")+'</div>'+svg+'</svg><div class="side end">'+roles.map((r,j)=>label(right[j],r)).join("")+'</div></div>'+
@@ -120,7 +189,7 @@ function drawAtlas(root, db) {
       note.textContent=i>=0&&j>=0 ? fmt(areas[i].links[j])+" jobs · "+areas[i].name+" · "+roles[j].name :
         i>=0 ? fmt(areas[i].count)+" jobs · "+areas[i].example :
         j>=0 ? fmt(roles[j].count)+" jobs · "+roles[j].name+". Counts on the left show their responsibilities." :
-        "Select a responsibility or a title to trace its connections. A job can involve several activities.";
+        "Wider ribbons connect more jobs. Select a responsibility to trace its connections. Activities can overlap.";
     }
     const reset=()=>trace(...(lock||[]));
     function hover(node,i,j){
@@ -133,13 +202,27 @@ function drawAtlas(root, db) {
     }
     function bind(node,i,j){
       hover(node,i,j);
-      if(!node.classList.contains("more")){
+      if(j>=0&&!roles[j].kind){
+        node.removeAttribute("aria-pressed");
+        node.setAttribute("aria-haspopup","dialog");
+        node.onclick=()=>{
+          const previous=lock;
+          lock=[-1,j];
+          reset();
+          showProfile(roles[j].name,node,()=>{lock=previous;reset();});
+        };
+      }else if(!node.classList.contains("more")){
         node.onclick=()=>{lock=lock&&lock[0]===i&&lock[1]===j?null:[i,j];reset();};
       }
       node.onkeydown=e=>{if(e.key==="Escape"&&lock){e.preventDefault();lock=null;reset();}};
     }
     src.forEach((n,i)=>bind(n,i,-1));
     dst.forEach((n,j)=>bind(n,-1,j));
+    mount.querySelectorAll(".flowchart rect").forEach(bar=>{
+      const right=bar.dataset.side==="1", k=+bar.dataset.index;
+      hover(bar,right?-1:k,right?k:-1);
+      bar.onclick=()=>(right?dst:src)[k].click();
+    });
     paths.forEach(p=>hover(p,+p.dataset.i,+p.dataset.j));
     reset();
     return ()=>{lock=null;reset();};
@@ -161,7 +244,7 @@ function drawAtlas(root, db) {
       if(open){
         details.innerHTML='<div class="row between maptitle"><div><div class="smallcaps">Additional titles · '+fmt(total)+' jobs</div>'+
           '<h3 tabindex="-1">'+more.length+' more job titles</h3></div><button class="link" id="atclosemap">Close chart '+arrow+'</button></div>'+
-          '<p class="sub">Outside the top '+topLimit+', these titles have at least '+minimumJobs+' jobs each. Similar work sits together. Counts cover only these '+fmt(total)+' jobs.</p><div id="atdetailmap"></div>'+
+          '<p class="sub">Outside the top '+topLimit+', these titles have at least '+minimumJobs+' jobs each. Select a title to open its profile. Counts cover only these '+fmt(total)+' jobs.</p><div id="atdetailmap"></div>'+
           '<button class="link" id="atbackmap">Back to the main chart '+arrow+'</button>';
         drawMap(el("detailmap"),g,more);
         el("closemap").onclick=el("backmap").onclick=()=>toggleMap(false);
@@ -180,7 +263,10 @@ function drawAtlas(root, db) {
   }
   function table(g) {
     return '<div class="table"><div class="tr th"><span>Normalized title</span><span></span><span class="value">Jobs</span><span class="value">Share</span></div>'+
-      rank(g.titles).map(t=>'<div class="tr"><span>'+t+'</span>'+track(100*g.titles[t]/g.n)+'<span class="value">'+fmt(g.titles[t])+'</span><span class="value">'+pct(g.titles[t],g.n)+'</span></div>').join("")+'</div>';
+      rank(g.titles).map(t=>{
+        const label=t==="Other titles"?"<span>"+t+"</span>":'<button aria-haspopup="dialog">'+t+'</button>';
+        return '<div class="tr">'+label+track(100*g.titles[t]/g.n)+'<span class="value">'+fmt(g.titles[t])+'</span><span class="value">'+pct(g.titles[t],g.n)+'</span></div>';
+      }).join("")+'</div>';
   }
   function skills(g) {
     const names=rank(g.requested).concat(rank(g.preferred).filter(k=>!g.requested[k])).filter(skillLabel);
@@ -203,8 +289,26 @@ function drawAtlas(root, db) {
       return;
     }
 
+    container.innerHTML=header+'<p class="sub">Each listing counts once per day while open, across the same '+fmt(db.panel)+' hiring boards. All job titles qualify if the work matches.</p>'+
+      '<div class="history"><div class="reading"><div class="smallcaps" id="atwhen"></div><strong id="atnumber"></strong> <span id="atunit"></span>'+
+      '<div id="atchange"></div><span id="atsince">Since '+date(first.date)+'</span></div>'+
+      '<div class="graph" id="atplot" role="slider" tabindex="0" aria-label="Open jobs by observation date"></div></div>'+
+      counts+'</section>';
+    countChart(el("plot"),db.days.map(d=>d[level].n),(index,n)=>{
+      const base=first[level].n, diff=n-base, sign=diff>0?"+":"";
+      const change=sign+fmt(diff)+(base?" ("+sign+pct(diff,base)+")":"");
+      el("when").textContent=date(db.days[index].date);
+      el("number").textContent=fmt(n);
+      el("unit").textContent=n===1?"open job":"open jobs";
+      el("change").textContent=!index?"First observation":change;
+      el("since").hidden=!index;
+      el("change").className=diff<0?"neg":diff>0?"gain":"";
+    });
+  }
+
+  // Both the full panel and a title profile use actual observation dates.
+  function countChart(plot,values,read){
     const start=Date.parse(first.date), span=Date.parse(latest.date)-start;
-    const values=db.days.map(d=>d[level].n);
     const min=Math.min(...values), max=Math.max(...values);
     const step=Math.max(1,Math.ceil((max-min)/2),Math.ceil(max*.01));
     const low=Math.max(0,Math.floor((min+max)/2)-step), high=low+step*2;
@@ -218,34 +322,21 @@ function drawAtlas(root, db) {
     const marks=points.map(({x,y,gap},i)=>points.length<40||!i||i===points.length-1||gap||points[i+1].gap?
       '<i style="left:'+x+'%;top:'+y+'%"></i>':"").join("");
     const axis=[high,low+step,low].map((n,i)=>'<div class="gridline" style="top:'+i*50+'%"><span>'+fmt(n)+'</span></div>').join("");
-    container.innerHTML=header+'<p class="sub">Each listing counts once per day while open, across the same '+fmt(db.panel)+' hiring boards. All job titles qualify if the work matches.</p>'+
-      '<div class="history"><div class="reading"><div class="smallcaps" id="atwhen"></div><strong id="atnumber"></strong> <span id="atunit"></span>'+
-      '<div id="atchange"></div><span id="atsince">Since '+date(first.date)+'</span></div>'+
-      '<div class="graph" id="atplot" role="slider" tabindex="0" aria-label="Open jobs by observation date" aria-valuemin="1" aria-valuemax="'+points.length+'">'+axis+
+    plot.innerHTML=axis+
       '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+line+'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'+marks+
-      '<div class="cursor" id="atcursor"><i></i></div><div class="row between dates"><span>'+date(first.date)+'</span><span>'+date(latest.date)+'</span></div></div></div>'+
-      counts+'</section>';
-    wireVolume(points);
-  }
-  function wireVolume(points){
-    const plot=el("plot");
-    const days=db.days, base=first[level].n, last=days.length-1;
+      '<div class="cursor"><i></i></div><div class="row between dates"><span>'+date(first.date)+'</span><span>'+date(latest.date)+'</span></div>';
+    plot.setAttribute("aria-valuemin",1);
+    plot.setAttribute("aria-valuemax",points.length);
+    const cursor=plot.querySelector(".cursor"), last=values.length-1;
     let index=last;
     function show(i){
       index=Math.max(0,Math.min(last,i));
-      const d=days[index], n=d[level].n, diff=n-base;
-      const sign=diff>0?"+":"";
-      const change=sign+fmt(diff)+(base?" ("+sign+pct(diff,base)+")":"");
-      el("when").textContent=date(d.date);
-      el("number").textContent=fmt(n);
-      el("unit").textContent=n===1?"open job":"open jobs";
-      el("change").textContent=!index?"First observation":change;
-      el("since").hidden=!index;
-      el("change").className=diff<0?"neg":diff>0?"gain":"";
-      el("cursor").style.left=points[index].x+"%";
-      el("cursor").firstChild.style.top=points[index].y+"%";
+      const n=values[index];
+      read(index,n);
+      cursor.style.left=points[index].x+"%";
+      cursor.firstChild.style.top=points[index].y+"%";
       plot.setAttribute("aria-valuenow",index+1);
-      plot.setAttribute("aria-valuetext",date(d.date)+", "+fmt(n)+" "+el("unit").textContent);
+      plot.setAttribute("aria-valuetext",date(db.days[index].date)+", "+fmt(n)+(n===1?" open job":" open jobs"));
     }
     function inspect(event){
       const box=plot.getBoundingClientRect();
@@ -479,7 +570,7 @@ function drawAtlas(root, db) {
       fact(pct(g.n-conventional,g.n),"Use a title other than Data Scientist","primary")+fact(fmt(named.length),"Recognized title labels")+'</div>'+
       (level==="junior"?'<div class="notice">Only explicit early-career titles are included. '+(g.n<20?'This sample is small. A single listing can change the percentages substantially.':'Internships are excluded.')+'</div>':'')+
       (db.days.length>1?'<div id="atvolume"></div>':"")+
-      '<div class="box"><div class="row between maptitle"><div><h2>From responsibilities to job titles</h2><p class="sub" id="atmaphelp">Ribbon width shows how many jobs link each activity to a title.</p></div>'+
+      '<div class="box"><div class="row between maptitle"><div><h2>From responsibilities to job titles</h2><p class="sub" id="atmaphelp">Select a job title to see open jobs over time and the responsibilities employers list.</p></div>'+
       toggle("titles",allText)+'</div><div id="atmainmap"></div><p class="mapinfo" id="atmapinfo"></p><section id="atadditional" hidden></section><div id="attable"></div></div>'+
       (db.days.length===1?'<div id="atvolume"></div>':trend(g))+
       '<div class="lists"><div class="box"><h2>Skills employers ask for</h2><p class="sub">Share of matching jobs listing each skill as a qualification.</p>'+
@@ -490,6 +581,10 @@ function drawAtlas(root, db) {
     drawArchive();
     drawVolume();
     drawMaps(g);
+    el("table").onclick=e=>{
+      const button=e.target.closest("button");
+      if(button)showProfile(button.textContent,button);
+    };
     disclosure("titles",allText,"Hide title list",showTitles,v=>{showTitles=v;el("table").innerHTML=v?table(g):"";});
     disclosure("more","View all skills","Show fewer skills",showSkills,v=>{showSkills=v;el("skills").innerHTML=skills(g);});
     if(!el("more"))el("skills").innerHTML=skills(g);

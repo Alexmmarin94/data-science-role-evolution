@@ -20,11 +20,13 @@
       <div class="switch" role="group" aria-label="Seniority"><button id="atall" aria-pressed="true">All levels</button><button id="atjunior" aria-pressed="false">Junior</button></div>
     </div>
     <div id="atresults"></div>
+    <dialog id="atprofile" aria-labelledby="atprofiletitle" aria-describedby="atdescription"></dialog>
     <div class="foot">
       <details><summary>How are jobs selected?</summary>
         <p id="atmethod"></p>
         <p>We look for analytical work and supporting skills in English descriptions. Local language models and rules detect responsibilities. Only then do we read the job title. Titles are normalized to a fixed vocabulary, so “Senior Data Scientist, Growth” counts as Data Scientist. Unrecognized names stay in “Other titles”.</p>
         <p>Building data pipelines and deploying models appear as additional activities only when a job already qualifies on analytical work. The main chart lists the ten most frequent recognized titles. The second chart groups additional titles with similar work and shows only titles with at least five jobs. Use “View all titles” for the full count.</p>
+        <p>Each role profile opens with a general description of the occupation. Responsibility percentages use the latest open jobs with that title at the selected seniority level. Several activities can appear in the same listing.</p>
         <p>We count a listing once on each date it is open, even if it covers several responsibilities. A change in the total reflects the balance of listings entering and leaving the sample. We cannot infer how many were newly published from that change.</p>
         <p>Charts and headline counts use boards that responded on every date. A board can report zero openings. If a board misses a date, we recalculate the whole chart on the remaining boards. The daily table preserves the original counts across all reporting boards.</p>
         <p>Junior includes explicit junior, entry-level, early-career, new graduate and level I titles, excluding internships and senior or managerial titles. Missing seniority is never assumed to mean junior.</p>

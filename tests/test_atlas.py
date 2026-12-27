@@ -8,7 +8,13 @@ import pytest
 from app.render import offline
 from app.trend_data import checked
 from observatory.atlas import series, validate
-from observatory.cohort import classify_ads, is_junior, occupation, responsibilities
+from observatory.cohort import (
+    OCCUPATIONS,
+    classify_ads,
+    is_junior,
+    occupation,
+    responsibilities,
+)
 
 BOARD = "greenhouse/example"
 DAY = "2026-12-26"
@@ -229,6 +235,13 @@ def test_reject_inconsistent_daily_volume(damage):
     timeline["days"][0]["observed"].update(damage)
     with pytest.raises(ValueError):
         checked(timeline)
+
+
+def test_every_named_occupation_has_a_role_profile():
+    descriptions = json.loads(Path("app/role_descriptions.json").read_text())
+    assert descriptions.keys() == OCCUPATIONS.keys()
+    assert all(text.strip() for text in descriptions.values())
+    assert "Other titles" not in descriptions
 
 
 def test_app_validates_and_exports_only_counts():

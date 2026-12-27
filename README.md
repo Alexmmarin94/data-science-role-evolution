@@ -14,6 +14,7 @@ uv run --locked --extra dashboard streamlit run app/streamlit_app.py
 
 - Follow **Open jobs over time** across all titles on the same hiring boards. Expand **Daily counts** for the original counts across all reporting boards. Each listing counts once per observation while open.
 - Trace eight activities to the ten most frequent recognized titles. Select **more titles** to open a second flow chart for other names with at least five jobs each. **View all titles** includes rare names.
+- Select a title in either chart or the full list for a brief role description, daily open job counts and a breakdown of responsibilities for that title. Close the profile to return to the same spot.
 - Follow requested skills, preferences and changes in job titles on common hiring boards. A single date establishes a baseline. The same listing can recur across days.
 - In **Skills & titles over time**, compare topics, qualifications or job titles. Search for A/B testing to find **Experimentation**. Expand the row for method counts. Switch off **Include AI estimates** to see only direct mentions. [How topics are counted](ATLAS.md#topics-and-qualifications)
 - The dashed line separates the [USAJOBS federal archive](ATLAS.md#federal-reference-sample) through November 2026 from the daily employer sample starting December 26, 2026. Daily changes and junior breakdowns are only available for the latter.

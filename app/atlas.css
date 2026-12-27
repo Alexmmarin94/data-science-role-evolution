@@ -47,6 +47,7 @@
 #atlas .node.residual{color:var(--muted);font-weight:420}
 #atlas .flowchart{width:100%;height:100%;min-width:0;overflow:visible}
 #atlas .flowchart path{transition:opacity .15s ease;cursor:crosshair}
+#atlas .flowchart rect{cursor:pointer}
 #atlas .mapnote{min-height:42px;display:flex;align-items:center;gap:9px;border-top:1px solid var(--line);margin:17px 0 -7px;padding-top:13px;font-size:13px;color:var(--muted)}
 #atlas .mapnote svg{width:16px;flex-shrink:0}
 #atlas .mapinfo{font-size:13px;margin-top:8px;color:var(--muted)}
@@ -270,4 +271,55 @@
   #atlas .charthead{font-size:9px;letter-spacing:0}
   #atlas .node span{overflow-wrap:anywhere}
   #atlas .node.more span:first-child{font-size:10.5px}
+}
+
+/* Role details stay in the top layer, even inside the Streamlit component. */
+#atlas .tr button{color:var(--accent);text-align:left}
+#atlas .tr button:hover,#atlas .node[aria-haspopup=dialog]:hover span:first-child{text-decoration:underline;text-underline-offset:3px}
+#atlas #atprofile{position:fixed;inset:0;margin:auto;padding:0;width:min(910px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 44px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 80px #11193238;color:var(--ink);background:white;font:inherit}
+#atlas #atprofile::backdrop{background:rgba(22,28,54,.43);backdrop-filter:blur(3px)}
+#atlas .profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:26px 30px 10px;background:white;position:sticky;top:0;z-index:2}
+#atlas .profile-head .smallcaps{color:var(--accent)}
+#atlas .profile-head h2{margin-top:5px;font-size:32px}
+#atlas #atdismiss{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#f2f4f9;color:#47536d}
+#atlas #atdismiss:hover{background:#e8e5fc;color:var(--accent)}
+#atlas #atdismiss svg{width:18px}
+#atlas .profile-body{padding:0 30px 22px}
+#atlas #atdescription{color:#46536d;max-width:76ch;font-size:16px}
+#atlas .profile-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:start;gap:32px;margin-top:24px}
+#atlas .profile-grid h3{margin:0;font:inherit;font-weight:640;font-size:18px;letter-spacing:-.03em}
+#atlas .profile-trend{background:#f7f7ff;border:1px solid #e6e5fa;border-radius:14px;padding:18px 20px;font-size:13px;color:var(--muted)}
+#atlas .profile-trend h3{color:var(--ink)}
+#atlas .profile-trend>.row{margin:12px 0 3px;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+#atlas .profile-trend strong{font-size:35px;font-weight:650;line-height:1.1;letter-spacing:-.04em;color:var(--accent)}
+#atlas .profile-trend .share{color:var(--ink);font-weight:550}
+#atlas .profile-trend .graph{height:130px;margin:26px 10px 43px 39px}
+#atlas .profile-reading{border-top:1px solid #e1e1f3;padding-top:12px;color:var(--accent)}
+#atlas .profile-work .sub{margin-top:2px}
+#atlas .duty{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:5px 8px;line-height:1.25;font-size:14px;margin-top:13px}
+#atlas .duty-value{color:var(--muted);font-size:13px}
+#atlas .duty-value b{display:inline-block;text-align:right;min-width:55px;color:var(--ink)}
+#atlas .duty .track{height:6px;grid-column:1/-1}
+#atlas .duty .track span{border-radius:4px}
+#atlas .profile-note,#atlas .archive-note{margin-top:16px;color:var(--muted);font-size:13px}
+#atlas .archive-note{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+#atlas .archive-note summary{color:#116e71;font-size:14px}
+#atlas .archive-note p{margin:8px 0 12px}
+#atlas .archive-years{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
+#atlas .archive-years div+div{border-left:1px solid var(--line)}
+#atlas .archive-years b{display:block;color:#116e71;font-size:17px}
+@media(max-width:760px){
+  #atlas #atprofile{width:calc(100vw - 20px);max-height:calc(100dvh - 28px);border-radius:16px}
+  #atlas .profile-head{padding:18px 18px 8px;gap:6px}
+  #atlas .profile-head .smallcaps{font-size:10px;letter-spacing:.06em}
+  #atlas .profile-head h2{font-size:25px}
+  #atlas .profile-body{padding:0 18px 18px}
+  #atlas #atdescription{font-size:14px}
+  #atlas .profile-grid{grid-template-columns:1fr;gap:18px;margin-top:16px}
+  #atlas .profile-trend{padding:12px 14px}
+  #atlas .profile-trend>.row{margin-top:5px}
+  #atlas .profile-trend strong{font-size:28px}
+  #atlas .profile-trend .graph{height:88px;margin:19px 8px 36px 32px}
+  #atlas .profile-reading{padding-top:9px}
+  #atlas .duty{font-size:13px}
 }
