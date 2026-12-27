@@ -12,6 +12,7 @@ from .cohort import (
     LEVELS,
     OCCUPATIONS,
     OTHER,
+    SUPPORTING,
     VERSION,
     eligible,
     empty,
@@ -39,14 +40,14 @@ def validate(report, coverage):
     check(report["boards"].keys() == described.keys())
     allowed = {
         "titles": set(OCCUPATIONS) | {OTHER},
-        "areas": set(AREAS),
+        "areas": set(AREAS) | SUPPORTING,
         "mentions": TERMS,
         "inferred": set(TOPICS),
         "requested": TERMS,
         "preferred": TERMS,
     }
     allowed["links"] = {
-        f"{area}|{title}" for area in AREAS for title in allowed["titles"]
+        f"{area}|{title}" for area in allowed["areas"] for title in allowed["titles"]
     }
     for key, board in report["boards"].items():
         check(set(board) == {"text", *LEVELS})
@@ -62,8 +63,9 @@ def validate(report, coverage):
                     check(type(num) is int and 0 < num <= n)
                     full = board["all"][field].get(label, 0)
                     check(0 <= full - num <= board["all"]["n"] - n)
-            check(sum(g["titles"].values()) == n and sum(g["areas"].values()) >= n)
-            for area in AREAS:
+            check(sum(g["titles"].values()) == n)
+            check(sum(g["areas"].get(area, 0) for area in AREAS) >= n)
+            for area in allowed["areas"]:
                 check(
                     sum(
                         num for k, num in g["links"].items() if k.startswith(area + "|")
@@ -71,8 +73,14 @@ def validate(report, coverage):
                     == g["areas"].get(area, 0)
                 )
             for title in g["titles"]:
-                links = [g["links"].get(f"{area}|{title}", 0) for area in AREAS]
-                check(max(links) <= g["titles"][title] <= sum(links))
+                counts = {
+                    a: g["links"].get(f"{a}|{title}", 0) for a in allowed["areas"]
+                }
+                check(
+                    max(counts.values())
+                    <= g["titles"][title]
+                    <= sum(counts[a] for a in AREAS)
+                )
             check(all(k.split("|")[1] in g["titles"] for k in g["links"]))
             check_topics(g)
 

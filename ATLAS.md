@@ -2,7 +2,7 @@
 
 [Latest counts](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Daily series](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json)
 
-**How many open jobs involve work traditionally done by data scientists? How do their titles and qualifications change?** We follow one set of responsibilities across all occupations. Select a responsibility on the flow chart to see its titles. On a phone, expand a title to see the associated responsibilities. The optional Junior view uses the same work criteria.
+**How many open jobs involve work traditionally done by data scientists? How do their titles and qualifications change?** We follow one set of responsibilities across all occupations. On a desktop or phone, select either side of the flow chart to trace its connections. The optional Junior view uses the same work criteria.
 
 ## How a listing enters the sample
 
@@ -18,13 +18,19 @@
 
 Each title counts once per listing. Each responsibility counts at most once per listing. One listing can have multiple responsibilities. Ribbon width encodes the number of listings connecting one responsibility with one title group. The sum of links can therefore exceed the number of jobs. The percentages in the skill chart use all matched listings in the selected level as the denominator.
 
+The flow charts show up to eight activities. The six core areas above determine admission. Two additional activities appear only when the semantic classifier finds evidence of building data pipelines or deploying and monitoring models in an already selected ad. A reference to a tool such as Airflow alone cannot establish either duty.
+
+The main chart shows the ten most frequent recognized titles, with alphabetical tie breaks. **More titles** opens a second chart of the remaining titles with at least five jobs each. If only one additional title qualifies, it appears directly in the main chart. The cutoff is a display choice. Rarer titles outside the top ten share a block with unclassified jobs. **View all titles** lists every recognized title separately and preserves the original **Other titles** count.
+
+Each chart has its own ribbon scale. In the second chart, the counts on both sides use only those additional titles. To reduce crossing, the titles are ordered by the average position of the activities they connect to, weighted by job count. Selecting a label in either chart updates the opposite column within that chart.
+
 Requested skills combine explicit requirements with other qualifications, including alternatives. Preferred-only skills are shown separately. Work-only and incidental mentions contribute nothing to requested skill counts. The selection criteria favor measurable analytical tools and can affect their apparent prevalence. The vocabulary and English-language heuristics can omit jobs or include adjacent work. The classifier is exploratory and has no independent whole-ad accuracy estimate.
 
 ### Topics and qualifications
 
 In **Skills & titles over time**, each row shows the share of selected ads in a period. Expand a row for raw counts. The five green points track the federal sample only. Each line starts its scale at zero and uses its own maximum. Shading increases with the share. The purple column shows the latest open jobs. After a second comparable daily observation, expanding a row also shows the daily trend on common boards when both endpoints have at least 20 matches.
 
-Atlas v2 applies the same reporting rules **after** admission to the federal and daily samples. The initial observation and all five federal years were reprocessed. Changing a topic or turning off **Include AI estimates** leaves the selected jobs, title counts and denominators unchanged.
+Atlas v3 applies the same reporting rules **after** admission to the federal and daily samples. The initial observation and all five federal years were reprocessed. Changing a topic or turning off **Include AI estimates** leaves the selected jobs, title counts and denominators unchanged.
 
 | CSV measure | What one job contributes |
 |---|---|
@@ -35,6 +41,10 @@ Atlas v2 applies the same reporting rules **after** admission to the federal and
 | `preferred` | A direct match in a preference without a stronger qualification, available in the daily CSV. |
 
 Terms overlap. A single ad mentioning both A/B testing and experimental design contributes **one** job to Experimentation. If a term appears in different contexts, the strongest context wins. Direct matches describe wording and can include a negated mention. They cannot establish that the job involves performing the activity.
+
+The topic and qualification views group specific methods and tools within each ad. **Experimentation** includes A/B testing and experimental design. An A/B test compares variants, while other experiments may use different designs. **BI tools** covers Power BI and Tableau, **ML frameworks** covers PyTorch, TensorFlow and scikit-learn, and **Cloud platforms** covers AWS, Azure and GCP. The tool families cover only the named products. Search for a member to find its group, then expand the row for counts by method or product. The detail uses direct mentions in Topics and qualification counts in Qualifications.
+
+For the daily skill rankings and changes, employers' specific software names remain visible and experimentation methods share one row. Both CSVs preserve member counts alongside group counts. These breakdowns overlap and should never be added to the group total.
 
 | Topic | Direct evidence, including examples | Possible additional model evidence |
 |---|---|---|

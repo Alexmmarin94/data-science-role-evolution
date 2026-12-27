@@ -5,7 +5,11 @@ function drawAtlas(root, db) {
   const pct = (n,total) => total ? (100*n/total).toFixed(1)+"%" : "—";
   const date = stamp => new Date(stamp+"T00:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric",timeZone:"UTC"});
   const rank = counts => Object.keys(counts).filter(k=>counts[k]).sort((a,b)=>counts[b]-counts[a] || a.localeCompare(b,"en"));
-  const colors = {"Modeling & prediction":"#6250dc","Model evaluation":"#4284df","Experimentation & causality":"#00a49c","Statistical analysis":"#88b74b","Product & business analysis":"#eda345","Dashboards & reporting":"#dc688c"};
+  const groupsByTopic=db.topicGroups;
+  const members=new Set(Object.values(groupsByTopic).flat());
+  // Show tools by name in skills rankings and as families in the topic view.
+  // Experimentation is a single skill everywhere, with methods in its detail.
+  const skillLabel=k=>k==="Experimentation"||(!groupsByTopic[k]&&!groupsByTopic.Experimentation.includes(k));
   const sum = xs => xs.reduce((a,b)=>a+b,0);
   const arrow = '<svg viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m3 6 5 5 5-5"/></svg>';
   const track = x => '<div class="track"><span style="width:'+x+'%"></span></div>';
@@ -18,89 +22,168 @@ function drawAtlas(root, db) {
   const highlight = (label,color,v) => '<div class="hlrow">'+dot(color)+label+'<span class="value">'+v+'</span></div>';
   const toggle = (id,label) => '<button class="link" id="at'+id+'" aria-expanded="false">'+label+arrow+'</button>';
 
-  function connections(g) {
-    const areas=Object.keys(colors).filter(a=>g.areas[a]);
+  // Preserve the published keys for CSVs and for joining title links.
+  const activity={
+    "Modeling & prediction":["Build predictive models","#6250dc","Train a classifier, forecast demand or build recommendations."],
+    "Model evaluation":["Test model quality & safety","#397fd1","Evaluate accuracy, benchmark models or check AI responses for errors."],
+    "Model deployment":["Deploy & monitor models","#459ecb","Serve models in production, track drift or improve inference performance."],
+    "Experimentation & causality":["Run experiments & estimate impact","#009c91","Design an A/B test or estimate how an intervention changes outcomes."],
+    "Statistical analysis":["Fit statistical models & test hypotheses","#80a545","Apply regression, quantify uncertainty or test a statistical hypothesis."],
+    "Product & business analysis":["Analyze product & business trends","#dd9027","Investigate user behavior, conversion, retention or business performance."],
+    "Dashboards & reporting":["Build dashboards & track KPIs","#d55987","Maintain dashboards, define metrics or automate recurring reports."],
+    "Data pipelines":["Build data pipelines","#aa63bd","Ingest, transform and prepare data for analysis or modeling."]
+  };
+  const topLimit=10, minimumJobs=5;
+  function splitTitles(g){
     const named=rank(g.titles).filter(t=>t!=="Other titles");
-    const top=named.slice(0,6);
-    const roles=top.map(t=>({name:t,keys:[t],count:g.titles[t]}));
-    if (named.length>6) {
-      const remaining=named.slice(6);
-      roles.push({name:remaining.length===1?remaining[0]:remaining.length+" more named titles",keys:remaining,count:sum(remaining.map(t=>g.titles[t])),muted:true});
-    }
-    if (g.titles["Other titles"]) roles.push({name:"Other titles",keys:["Other titles"],count:g.titles["Other titles"],muted:true});
-    const links=areas.map(a=>roles.map(r=>sum(r.keys.map(t=>g.links[a+"|"+t]||0))));
-    const H=345, W=480, unit=Math.min(143/sum(Object.values(g.areas)), 72/Math.max(...Object.values(g.areas)));
-    function layout(counts) {
-      const heights=counts.map(n=>n*unit);
-      const gap=(H-sum(heights))/Math.max(1,counts.length-1);
-      let offset=counts.length===1 ? gap/2 : 0;
+    const role=t=>({name:t,keys:[t],count:g.titles[t]});
+    const combine=(name,keys,kind)=>({name,keys,kind,count:sum(keys.map(t=>g.titles[t]))});
+    const primary=named.slice(0,topLimit).map(role);
+    const rest=named.slice(topLimit);
+    const more=rest.filter(t=>g.titles[t]>=minimumJobs);
+    const rare=rest.filter(t=>g.titles[t]<minimumJobs);
+    if(more.length===1)primary.push(role(more.pop()));
+    if(more.length)primary.push(combine(more.length+" more titles",more,"more"));
+    const residual=g.titles["Other titles"]?[...rare,"Other titles"]:rare;
+    if(residual.length)primary.push(combine(rare.length?"Other & rare titles":"Other titles",residual,"residual"));
+    // Keep the main ranking by volume. In the drill-down, group nearby
+    // titles by their weighted mean position on the responsibility axis.
+    const position=name=>{
+      const weights=Object.keys(activity).map(a=>g.links[a+"|"+name]||0);
+      return sum(weights.map((n,i)=>n*i))/sum(weights);
+    };
+    const secondary=more.map(name=>({...role(name),position:position(name)}));
+    secondary.sort((a,b)=>a.position-b.position);
+    return {primary,more:secondary,rare};
+  }
+
+  function drawMap(mount,g,roles){
+    // Recompute the left column within each chart. A title can have several
+    // duties, so ribbon totals differ from the unique jobs printed on the right.
+    const areas=Object.keys(activity).map(key=>{
+      const links=roles.map(r=>sum(r.keys.map(t=>g.links[key+"|"+t]||0)));
+      const [name,color,example]=activity[key];
+      return {name,color,example,links,count:sum(links)};
+    }).filter(a=>a.count);
+    const totals=roles.map((_,j)=>sum(areas.map(a=>a.links[j])));
+    const rows=Math.max(areas.length,roles.length);
+    const H=Math.max(300,rows*30+174), W=480;
+    const unit=Math.min(176/sum(totals),90/Math.max(...totals,...areas.map(a=>a.count)));
+    function layout(counts){
+      const heights=counts.map(n=>Math.max(2,n*unit));
+      const gap=(H-36-sum(heights))/Math.max(1,counts.length-1);
+      let offset=counts.length===1?(H-heights[0])/2:18;
       return heights.map((h,i)=>{
-        const entry={y:offset,h,middle:Math.min(H-9,Math.max(9,offset+h/2)),head:offset};
+        const entry={y:offset,h,middle:offset+h/2,head:offset+(h-counts[i]*unit)/2};
         offset+=h+gap;
         return entry;
       });
     }
-    const left=layout(areas.map(a=>g.areas[a])), right=layout(roles.map((_,j)=>sum(links.map(row=>row[j]))));
-    const label=(d,i,n,v,muted)=>'<button class="node '+(muted?'muted':'')+'" data-index="'+i+'" style="top:'+(d.middle*100/H)+'%" aria-pressed="false"><span>'+n+'</span><span class="number">'+fmt(v)+'</span></button>';
+    const left=layout(areas.map(a=>a.count)), right=layout(totals);
+    function label(d,item){
+      const expand=item.kind==="more";
+      const attr=expand?'aria-controls="atadditional" aria-expanded="false"':'aria-pressed="false"';
+      const text=expand?item.name+arrow:item.name;
+      return '<button class="node '+(item.kind||"")+'" style="top:'+(d.middle*100/H)+'%" '+attr+'><span>'+text+'</span><span class="number">'+fmt(item.count)+'</span></button>';
+    }
     let svg='<svg class="flowchart" aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
     areas.forEach((a,i)=>roles.forEach((r,j)=>{
-      const count=links[i][j];
-      if (!count) return;
+      const count=a.links[j];
+      if(!count)return;
       const l=left[i], d=right[j], y=l.head, z=d.head, w=count*unit;
       l.head+=w;
       d.head+=w;
       const path="M6 "+y+" C225 "+y+" 255 "+z+" 474 "+z+" v"+w+" C255 "+(z+w)+" 225 "+(y+w)+" 6 "+(y+w)+" Z";
-      svg+='<path d="'+path+'" data-i="'+i+'" data-j="'+j+'" fill="'+colors[a]+'" opacity=".37"><title>'+a+' · '+r.name+' · '+fmt(count)+'</title></path>';
+      svg+='<path d="'+path+'" data-i="'+i+'" data-j="'+j+'" fill="'+a.color+'" opacity=".41"><title>'+a.name+' · '+r.name+' · '+fmt(count)+'</title></path>';
     }));
     [left,right].forEach((side,s)=>side.forEach((d,i)=>{
-      svg+='<rect x="'+(s?473:0)+'" y="'+d.y+'" height="'+Math.max(2,d.h)+'" width="7" rx="2" fill="'+(s?"#64718c":colors[areas[i]])+'"/>';
+      svg+='<rect x="'+(s?473:0)+'" y="'+d.y+'" height="'+d.h+'" width="7" rx="2" fill="'+(s?"#64718c":areas[i].color)+'"/>';
     }));
-    const mobile=roles.map((r,j)=>'<details><summary><span>'+fmt(r.count)+'</span>'+r.name+'</summary>'+areas.map((a,i)=>links[i][j]?highlight(a,colors[a],fmt(links[i][j])):"").join("")+'</details>').join("");
-    return {areas,roles,links,html:'<div class="charthead"><span>Responsibilities</span><span>Job titles <b>Jobs</b></span></div>'+
-      '<div class="flow"><div class="side start">'+areas.map((a,i)=>label(left[i],i,a,g.areas[a])).join("")+'</div>'+svg+'</svg><div class="side end">'+roles.map((r,i)=>label(right[i],i,r.name,r.count,r.muted)).join("")+'</div></div>'+
-      '<div class="mapnote"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="7.5"/><path d="M9 8v5M9 5v1.5"/></svg><span id="atnote"></span></div>'+
-      '<div class="mobile">'+mobile+'<p class="sub">Expand a title to see the work. A job may include several responsibilities.</p></div>'};
-  }
-
-  function wireMap(g,{areas,roles,links}) {
-    const src=[...root.querySelectorAll(".start .node")], dst=[...root.querySelectorAll(".end .node")];
-    const paths=root.querySelectorAll(".flowchart path");
+    mount.innerHTML='<div class="charthead"><span>Responsibilities</span><span>Job titles <b>Jobs</b></span></div>'+
+      '<div class="flow" style="--height:'+H+'px"><div class="side start">'+areas.map((a,i)=>label(left[i],a)).join("")+'</div>'+svg+'</svg><div class="side end">'+roles.map((r,j)=>label(right[j],r)).join("")+'</div></div>'+
+      '<div class="mapnote"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="9" r="7.5"/><path d="M9 8v5M9 5v1.5"/></svg><span role="status"></span></div>';
+    const src=[...mount.querySelectorAll(".start .node")], dst=[...mount.querySelectorAll(".end .node")];
+    const paths=mount.querySelectorAll(".flowchart path");
+    const note=mount.querySelector(".mapnote span");
     let lock=null;
-    function trace(i=-1,j=-1) {
+    function trace(i=-1,j=-1){
       paths.forEach(p=>{
-        const hit=(i<0 || i===+p.dataset.i) && (j<0 || j===+p.dataset.j);
-        p.setAttribute("opacity",i<0 && j<0?".37":hit?".85":".068");
+        const hit=(i<0||i===+p.dataset.i)&&(j<0||j===+p.dataset.j);
+        p.setAttribute("opacity",i<0&&j<0?".41":hit?".9":".055");
       });
       [src,dst].forEach((nodes,s)=>nodes.forEach((node,k)=>{
-        const v=s ? (i>=0 ? links[i][k] : roles[k].count) : (j>=0 ? links[k][j] : g.areas[areas[k]]);
+        const v=s?(i>=0?areas[i].links[k]:roles[k].count):(j>=0?areas[k].links[j]:areas[k].count);
         node.querySelector(".number").textContent=fmt(v);
         node.classList.toggle("on",k===(s?j:i));
-        node.setAttribute("aria-pressed",!!lock && lock[s]===k);
+        if(node.hasAttribute("aria-pressed"))node.setAttribute("aria-pressed",!!lock&&lock[s]===k);
       }));
-      el("note").textContent=i>=0 && j>=0 ? fmt(links[i][j])+" listings connect "+areas[i].toLowerCase()+" with "+roles[j].name+"." :
-        i>=0 ? "Showing titles for "+fmt(g.areas[areas[i]])+" jobs involving "+areas[i].toLowerCase()+". Select again to reset." :
-        j>=0 ? "Showing responsibilities in "+fmt(roles[j].count)+" listings under "+roles[j].name+". Select again to reset." :
-        "Hover or select a label to trace its connections. A job can include several responsibilities.";
+      note.textContent=i>=0&&j>=0 ? fmt(areas[i].links[j])+" jobs · "+areas[i].name+" · "+roles[j].name :
+        i>=0 ? fmt(areas[i].count)+" jobs · "+areas[i].example :
+        j>=0 ? fmt(roles[j].count)+" jobs · "+roles[j].name+". Counts on the left show their responsibilities." :
+        "Select a responsibility or a title to trace its connections. A job can involve several activities.";
     }
-    function reset(){trace(...(lock||[]));}
+    const reset=()=>trace(...(lock||[]));
+    function hover(node,i,j){
+      // Scrolling into the second chart can put a different title under a
+      // stationary pointer. Trace only after the pointer actually moves.
+      node.onpointermove=e=>{
+        if(e.pointerType==="mouse"&&(e.movementX||e.movementY))trace(i,j);
+      };
+      node.onpointerleave=reset;
+    }
     function bind(node,i,j){
-      node.onmouseenter=()=>trace(i,j);
-      node.onmouseleave=reset;
-      node.onclick=()=>{lock=lock && lock[0]===i && lock[1]===j ? null : [i,j];reset();};
-      node.onkeydown=e=>{if(e.key==="Escape"){lock=null;reset();}};
+      hover(node,i,j);
+      if(!node.classList.contains("more")){
+        node.onclick=()=>{lock=lock&&lock[0]===i&&lock[1]===j?null:[i,j];reset();};
+      }
+      node.onkeydown=e=>{if(e.key==="Escape"&&lock){e.preventDefault();lock=null;reset();}};
     }
     src.forEach((n,i)=>bind(n,i,-1));
     dst.forEach((n,j)=>bind(n,-1,j));
-    paths.forEach(p=>{p.onmouseenter=()=>trace(+p.dataset.i,+p.dataset.j);p.onmouseleave=reset;});
+    paths.forEach(p=>hover(p,+p.dataset.i,+p.dataset.j));
     reset();
+    return ()=>{lock=null;reset();};
   }
 
+  function drawMaps(g){
+    const {primary,more,rare}=splitTitles(g);
+    const clear=drawMap(el("mainmap"),g,primary);
+    const details=el("additional"),trigger=el("mainmap").querySelector(".more");
+    const info=el("mapinfo");
+    if(rare.length)info.textContent="“Other & rare titles” combines unclassified jobs with "+rare.length+" additional "+(rare.length===1?"title":"titles")+" below "+minimumJobs+" jobs each. View all titles for exact counts.";
+    if(!trigger)return;
+    el("maphelp").textContent+=" Select “more titles” to explore the next "+more.length+" titles.";
+    const total=sum(more.map(r=>r.count));
+    function toggleMap(open){
+      clear();
+      trigger.setAttribute("aria-expanded",open);
+      details.hidden=!open;
+      if(open){
+        details.innerHTML='<div class="row between maptitle"><div><div class="smallcaps">Additional titles · '+fmt(total)+' jobs</div>'+
+          '<h3 tabindex="-1">'+more.length+' more job titles</h3></div><button class="link" id="atclosemap">Close chart '+arrow+'</button></div>'+
+          '<p class="sub">Outside the top '+topLimit+', these titles have at least '+minimumJobs+' jobs each. Similar work sits together. Counts cover only these '+fmt(total)+' jobs.</p><div id="atdetailmap"></div>'+
+          '<button class="link" id="atbackmap">Back to the main chart '+arrow+'</button>';
+        drawMap(el("detailmap"),g,more);
+        el("closemap").onclick=el("backmap").onclick=()=>toggleMap(false);
+        details.querySelector("h3").focus({preventScroll:true});
+        details.scrollIntoView({block:"start"});
+      }else{
+        details.replaceChildren();
+        trigger.focus({preventScroll:true});
+        trigger.scrollIntoView({block:"center"});
+      }
+    }
+    trigger.onclick=()=>toggleMap(details.hidden);
+    details.onkeydown=e=>{
+      if(e.key==="Escape"&&!e.defaultPrevented)toggleMap(false);
+    };
+  }
   function table(g) {
     return '<div class="table"><div class="tr th"><span>Normalized title</span><span></span><span class="value">Jobs</span><span class="value">Share</span></div>'+
       rank(g.titles).map(t=>'<div class="tr"><span>'+t+'</span>'+track(100*g.titles[t]/g.n)+'<span class="value">'+fmt(g.titles[t])+'</span><span class="value">'+pct(g.titles[t],g.n)+'</span></div>').join("")+'</div>';
   }
   function skills(g) {
-    const names=rank(g.requested).concat(rank(g.preferred).filter(k=>!g.requested[k]));
+    const names=rank(g.requested).concat(rank(g.preferred).filter(k=>!g.requested[k])).filter(skillLabel);
     return names.slice(0,showSkills?names.length:8).map(k=>{
       const a=g.requested[k]||0,b=g.preferred[k]||0;
       const help=fmt(a)+" requested · "+fmt(b)+" preferred ("+pct(b,g.n)+")";
@@ -199,9 +282,10 @@ function drawAtlas(root, db) {
     return {k,line,start,end,diff:end-start};
   }
   const definitions={
-    "Experimentation":"Includes “experimentation” on its own, A/B and split tests, experimental design and controlled trials. The model also looks for related work, such as comparing outcomes for treatment and control groups.",
-    "A/B testing":"Includes A/B tests, A/B experiments, split tests and variants such as “experimentation A/B”. A general mention of experimentation alone only counts in the broader topic.",
-    "Experimental design":"Includes experimental design, design of experiments, controlled experiments and randomized trials.",
+    "Experimentation":"A/B tests compare variants. They are one type of experiment. This topic also covers split tests, experimental design, controlled trials and the word “experimentation” itself. A general reference alone cannot establish that the job involves A/B testing. The model also looks for comparisons between treatment and control groups.",
+    "BI tools":"Jobs naming Power BI or Tableau for business intelligence.",
+    "ML frameworks":"Jobs naming PyTorch, TensorFlow or scikit-learn. The machine learning topic separately tracks the practice, regardless of software.",
+    "Cloud platforms":"Jobs naming AWS, Azure or Google Cloud.",
     "Causal inference":"Includes causal analysis, difference-in-differences, instrumental variables, synthetic controls, propensity score matching and regression discontinuity. The model also looks for descriptions of treatment effects and incremental lift.",
     "Machine learning":"Includes “ML”, machine learning and deep learning. The model also looks for work such as training predictive models with gradient boosting.",
     "LLMs":"Includes LLM, LLMs and large language models. The model also looks for work such as fine-tuning a transformer for text generation.",
@@ -211,6 +295,18 @@ function drawAtlas(root, db) {
     "Retrieval augmented generation":"Includes retrieval-augmented generation and RAG.",
     "Natural language processing":"Includes natural language processing and NLP."
   };
+  const searchTerms={
+    "Experimentation":"A/B testing AB tests A/B experiments split tests experimental design controlled trials",
+    "Machine learning":"ML deep learning",
+    "LLMs":"large language models",
+    "ML frameworks":"machine learning libraries sklearn",
+    "BI tools":"business intelligence",
+    "Cloud platforms":"Google Cloud Amazon Web Services",
+    "Causal inference":"difference-in-differences synthetic controls propensity score matching",
+    "Retrieval augmented generation":"RAG",
+    "Generative AI":"GenAI",
+    "Natural language processing":"NLP"
+  };
 
   function drawArchive(){
     if(!db.federal||level!=="all")return;
@@ -218,14 +314,16 @@ function drawAtlas(root, db) {
     target.className="box archive";
     el("results").insertBefore(target,root.querySelector(".lists"));
     const years=db.federal.years, groups=[...years,latest.all];
-    const names=key=>[...new Set(groups.flatMap(g=>Object.keys(g[key])))].filter(k=>k!=="Other titles");
-    const skills=[...new Set([...semanticTopics,"A/B testing","Experimental design","Generative AI",...names("mentions")])];
+    const names=key=>[...new Set([...years,...db.days.map(d=>d.all)].flatMap(g=>Object.keys(g[key])))].filter(k=>k!=="Other titles");
+    const allTerms=[...new Set([...semanticTopics,"Generative AI","BI tools","Cloud platforms",...names("mentions"),...members])];
+    const skills=allTerms.filter(k=>!members.has(k));
     const titles=names("titles");
     const categories={topics:"Topics",requested:"Qualifications",titles:"Job titles"};
     let mode="topics", expanded=false, selected="";
     target.innerHTML='<div class="row between archivehead"><h2>Skills &amp; titles over time</h2>'+
       '<div class="switch" role="group" aria-label="Measure">'+Object.entries(categories).map(([id,label])=>
         '<button data-mode="'+id+'">'+label+'</button>').join("")+'</div></div>'+
+      '<div class="sourcechange"><b>Daily tracking began '+date(first.date)+'.</b> Through November 2026, USAJOBS covers new federal postings in three occupations. Role Atlas counts open jobs daily across employers and titles. Daily changes and junior breakdowns are unavailable for the earlier period. Compare trends within each source.</div>'+
       '<div class="row between controls"><p id="atscope" class="sub"></p>'+
       '<label id="atinference"><input type="checkbox" id="atai" checked> Include AI estimates</label>'+
       '<input type="search" id="atsearch" aria-label="Filter rows" placeholder="Find a topic"></div>'+
@@ -236,7 +334,7 @@ function drawAtlas(root, db) {
       '<span class="live">Latest<small>n='+fmt(latest.all.n)+'</small></span></div>'+
       '<div id="atmatrix"></div><button class="link" id="atshow"></button>'+
       '<p class="sub caveat">* January–November 2026. Each line uses its own scale. The small 2025 sample makes its percentages less stable. Zero means no matches in the selected ads.</p>'+
-      '<p class="sub">The dashed line marks a change of source. Daily tracking began '+date(first.date)+'. A difference between federal postings and open jobs across employers cannot establish a trend.</p>'+
+      '<p class="sub">The dashed line separates two samples. Differences across it may reflect the change in employers and collection method.</p>'+
       '<div class="row between sources"><a href="https://developer.usajobs.gov/api-reference/get-api-announcementtext" target="_blank" rel="noopener">USAJOBS archive</a>'+
       '<button class="link" id="atpastcsv">Download annual counts ↓</button></div>';
     const search=el("search"), ai=el("ai"), more=el("show");
@@ -260,23 +358,29 @@ function drawAtlas(root, db) {
     }
     function detail(name){
       const isTitle=mode==="titles", modeled=semanticTopics.includes(name);
+      const children=isTitle?[]:groupsByTopic[name]||[];
+      const childKey=mode==="requested"?"requested":"mentions";
       const note=isTitle?"Each job counts once under its normalized title.":
         (definitions[name]||"Counts the named skill and its recognized spelling variants.")+
         (modeled?" MiniLM compares passages with examples and counterexamples. AI-only matches are estimates and never count as qualifications.":" Only direct wording counts here.");
       const metrics=isTitle?[["titles","Matching jobs"]]:[["mentions","Named in the ad"],
         ...(modeled?[["inferred","AI only"],["topics","Named or inferred"]]:[]),["requested","As a qualification"]];
       const period=(g,i)=>i===years.length?"Latest":g.year;
+      const breakdown=children.length?'<p class="subgroup">'+(mode==="requested"?"Qualifications":"Direct mentions")+' within '+name+' · A job can appear in several rows below. It counts once in the group.</p>'+
+        children.map(child=>'<div class="matrix specific"><span>'+child+'</span>'+
+          groups.map(g=>'<span>'+fmt(count(g,childKey,child))+'</span>').join("")+'</div>').join(""):"";
       return '<div class="evidence"><p>'+note+'</p><div class="breakdown">'+
         '<div class="matrix"><span>Job counts</span>'+groups.map((g,i)=>'<span>'+period(g,i)+'</span>').join("")+'</div>'+
         metrics.map(([key,label])=>'<div class="matrix '+(key===measure()?"readingnow":"")+'"><span>'+label+'</span>'+
-          groups.map(g=>'<span>'+fmt(count(g,key,name))+'</span>').join("")+'</div>').join("")+'</div>'+dailyDetail(name)+'</div>';
+          groups.map(g=>'<span>'+fmt(count(g,key,name))+'</span>').join("")+'</div>').join("")+breakdown+'</div>'+dailyDetail(name)+'</div>';
     }
     function measure(){return mode==="topics"&&!ai.checked?"mentions":mode;}
     function render(){
       const key=measure(), query=search.value.trim().toLowerCase();
       const labels=(mode==="titles"?titles:skills).slice();
       if(mode!=="topics")labels.sort((a,b)=>count(latest.all,key,b)-count(latest.all,key,a)||a.localeCompare(b,"en"));
-      const visible=query?labels.filter(k=>k.toLowerCase().includes(query)):labels.slice(0,expanded?labels.length:7);
+      const matches=k=>[k,...(mode==="titles"?[]:[...(groupsByTopic[k]||[]),searchTerms[k]||""])].some(s=>s.toLowerCase().includes(query));
+      const visible=query?labels.filter(matches):labels.slice(0,expanded?labels.length:7);
       const matrix=el("matrix");
       matrix.innerHTML=visible.map((name,i)=>{
         const open=name===selected;
@@ -324,7 +428,7 @@ function drawAtlas(root, db) {
       for(const row of years){
         const end=row.year===years.at(-1).year?db.federal.through:row.year+"-12-31";
         for(const key of ["titles","mentions","inferred","topics","requested"]){
-          const terms=key==="titles"?titles:key==="inferred"?semanticTopics:skills;
+          const terms=key==="titles"?titles:key==="inferred"?semanticTopics:allTerms;
           for(const name of terms){
             const n=count(row,key,name);
             rows.push(["USAJOBS",row.year+"-01-01",end,row.n,key,name,n,(100*n/row.n).toFixed(3)]);
@@ -338,9 +442,15 @@ function drawAtlas(root, db) {
     if (db.days.length===1) return "";
     const start=first[level];
     if (Math.min(start.n,g.n)<20) return '<div class="box"><h2>Changes in titles and skills</h2><p class="sub">Share changes are hidden when fewer than 20 jobs match on either endpoint.</p></div>';
+    const keys=key=>[...new Set(db.days.flatMap(d=>rank(d[level][key])))].filter(k=>key==="titles"?k!=="Other titles":skillLabel(k));
+    const unchanged=key=>keys(key).every(k=>db.days.every(d=>
+      d[level].n>=20 && count(d[level],key,k)*start.n===count(start,key,k)*d[level].n
+    ));
+    if(unchanged("titles")&&unchanged("requested")){
+      return '<div class="box steady"><b>Daily comparison</b> · '+date(first.date)+' – '+date(latest.date)+' · Job title and qualification shares were unchanged across '+fmt(db.days.length)+' observations.</div>';
+    }
     const block=key=>{
-      const keys=[...new Set(db.days.flatMap(d=>rank(d[level][key])))].filter(k=>k!=="Other titles");
-      const items=keys.map(k=>dailySeries(key,k)).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+      const items=keys(key).map(k=>dailySeries(key,k)).sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
       return '<div><div class="smallcaps">'+(key==="titles"?"Job titles":"Requested skills")+'</div>'+items.map((s,i)=>'<div class="series" '+(i>=6?'style="display:none"':'')+'><span>'+s.k+'</span><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="'+s.line+'" stroke="#6250dc" vector-effect="non-scaling-stroke" stroke-width="2" fill="none"/></svg><span class="value">'+s.end.toFixed(1)+'%</span><span class="delta '+(s.diff<0?'neg':'')+'">'+(s.diff>0?"+":"")+s.diff.toFixed(1)+' pp</span></div>').join("")+'</div>';
     };
     return '<div class="box"><h2>Changes in titles and skills</h2><p class="sub">'+date(first.date)+' – '+date(latest.date)+' · Latest share and change in percentage points on '+fmt(db.panel)+' common boards. Each trend line has its own scale.</p><div class="trend">'+block("titles")+block("requested")+'</div>'+toggle("trends","View all changes")+'</div>';
@@ -364,23 +474,22 @@ function drawAtlas(root, db) {
     const conventional=g.titles["Data Scientist"]||0;
     const named=rank(g.titles).filter(t=>t!=="Other titles");
     const duties=rank(g.areas);
-    const map=connections(g);
     const allText="View all titles";
     target.innerHTML='<div class="box facts">'+fact(fmt(g.n),level==="all"?"Open jobs involving data science":"Open junior or entry-level jobs")+
       fact(pct(g.n-conventional,g.n),"Use a title other than Data Scientist","primary")+fact(fmt(named.length),"Recognized title labels")+'</div>'+
       (level==="junior"?'<div class="notice">Only explicit early-career titles are included. '+(g.n<20?'This sample is small. A single listing can change the percentages substantially.':'Internships are excluded.')+'</div>':'')+
       (db.days.length>1?'<div id="atvolume"></div>':"")+
-      '<div class="box"><div class="row between maptitle"><div><h2>From responsibilities to job titles</h2><p class="sub">We identify the work first, then read the job title. <span class="desktop-hint">Ribbon width shows how many jobs connect the two.</span></p></div>'+
-      toggle("titles",allText)+'</div>'+map.html+'<div id="attable"></div></div>'+
+      '<div class="box"><div class="row between maptitle"><div><h2>From responsibilities to job titles</h2><p class="sub" id="atmaphelp">Ribbon width shows how many jobs link each activity to a title.</p></div>'+
+      toggle("titles",allText)+'</div><div id="atmainmap"></div><p class="mapinfo" id="atmapinfo"></p><section id="atadditional" hidden></section><div id="attable"></div></div>'+
       (db.days.length===1?'<div id="atvolume"></div>':trend(g))+
       '<div class="lists"><div class="box"><h2>Skills employers ask for</h2><p class="sub">Share of matching jobs listing each skill as a qualification.</p>'+
       '<div class="legend"><span><i style="background:#6655dc"></i>Requested</span><span><i style="background:#c9c4fc"></i>Preferred only</span></div><div id="atskills"></div>'+
-      (new Set([...rank(g.requested),...rank(g.preferred)]).size>8?toggle("more","View all skills"):"")+
+      (new Set([...rank(g.requested),...rank(g.preferred)].filter(skillLabel)).size>8?toggle("more","View all skills"):"")+
       '</div><div class="box insights"><div class="inner"><h2>What the work involves</h2><p class="sub">Share of jobs with each responsibility. Activities overlap.</p><div style="height:8px"></div>'+
-      duties.map(a=>highlight(a,colors[a],pct(g.areas[a],g.n))).join("")+'</div><div class="highlights"><b>'+fmt(g.areas[duties[0]]-(g.links[duties[0]+"|Data Scientist"]||0))+' of '+fmt(g.areas[duties[0]])+'</b> jobs involving '+duties[0].toLowerCase()+' use a title other than Data Scientist.</div></div></div>';
+      duties.map(a=>highlight(activity[a][0],activity[a][1],pct(g.areas[a],g.n))).join("")+'</div><div class="highlights">Among jobs that involve “'+activity[duties[0]][0]+'”, <b>'+fmt(g.areas[duties[0]]-(g.links[duties[0]+"|Data Scientist"]||0))+' of '+fmt(g.areas[duties[0]])+'</b> use a title other than Data Scientist.</div></div></div>';
     drawArchive();
     drawVolume();
-    wireMap(g,map);
+    drawMaps(g);
     disclosure("titles",allText,"Hide title list",showTitles,v=>{showTitles=v;el("table").innerHTML=v?table(g):"";});
     disclosure("more","View all skills","Show fewer skills",showSkills,v=>{showSkills=v;el("skills").innerHTML=skills(g);});
     if(!el("more"))el("skills").innerHTML=skills(g);

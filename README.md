@@ -13,10 +13,10 @@ uv run --locked --extra dashboard streamlit run app/streamlit_app.py
 ```
 
 - Follow **Open jobs over time** across all titles on the same hiring boards. Expand **Daily counts** for the original counts across all reporting boards. Each listing counts once per observation while open.
-- Trace responsibilities such as modeling, product analysis and dashboard maintenance to the names used in job ads. Expand the full title list to see counts and shares.
+- Trace eight activities to the ten most frequent recognized titles. Select **more titles** to open a second flow chart for other names with at least five jobs each. **View all titles** includes rare names.
 - Follow requested skills, preferences and changes in job titles on common hiring boards. A single date establishes a baseline. The same listing can recur across days.
-- In **Skills & titles over time**, compare topics, qualifications or job titles. Expand a row to inspect counts. Switch off **Include AI estimates** to see only direct mentions. [How topics are counted](ATLAS.md#topics-and-qualifications)
-- The dashed line separates the [USAJOBS federal archive](ATLAS.md#federal-reference-sample) from daily open jobs. Download annual counts separately.
+- In **Skills & titles over time**, compare topics, qualifications or job titles. Search for A/B testing to find **Experimentation**. Expand the row for method counts. Switch off **Include AI estimates** to see only direct mentions. [How topics are counted](ATLAS.md#topics-and-qualifications)
+- The dashed line separates the [USAJOBS federal archive](ATLAS.md#federal-reference-sample) through November 2026 from the daily employer sample starting December 26, 2026. Daily changes and junior breakdowns are only available for the latter.
 - Use **Junior** to see explicitly marked entry-level openings. Export daily statistics for the selected group as CSV.
 
 The Atlas uses Greenhouse, Ashby and Lever, where descriptions are collected regardless of title. The [full collection report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history) also covers SmartRecruiters. Its title-selected descriptions are excluded from the Atlas. [Text signals](SEMANTICS.md) support classification.

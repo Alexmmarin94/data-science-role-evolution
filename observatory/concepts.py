@@ -2,6 +2,8 @@
 
 import re
 
+from app.trend_data import TOPIC_GROUPS
+
 from .semantic.language import IGNORE, PRIORITY, SKILLS, clauses, context, matcher
 
 # Additional names for the existing measures, plus separate broader topics.
@@ -31,7 +33,7 @@ ALIASES = {
     "Natural language processing": r"natural[- ]language[- ]processing|(?-i:NLP)",
     "scikit-learn": r"scikit learn",
 }
-TERMS = set(SKILLS) | set(ALIASES)
+TERMS = set(SKILLS) | set(ALIASES) | set(TOPIC_GROUPS)
 ALIAS = matcher(ALIASES)
 NAMES = tuple(ALIASES)
 
@@ -49,11 +51,10 @@ def concepts(text, skills):
             name = NAMES[hit.lastindex - 1]
             if name not in found or PRIORITY.index(kind) > PRIORITY.index(found[name]):
                 found[name] = kind
-    # A specific design is also evidence for the broader topic, never the reverse.
-    for name in ("A/B testing", "Experimental design"):
-        if name in found and (
-            "Experimentation" not in found
-            or PRIORITY.index(found[name]) > PRIORITY.index(found["Experimentation"])
-        ):
-            found["Experimentation"] = found[name]
+    # Roll up within a listing. Summing child counts later would double-count
+    # jobs that name more than one tool or describe several kinds of experiment.
+    for parent, children in TOPIC_GROUPS.items():
+        contexts = [found[k] for k in (parent, *children) if k in found]
+        if contexts:
+            found[parent] = max(contexts, key=PRIORITY.index)
     return found

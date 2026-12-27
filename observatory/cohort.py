@@ -9,7 +9,7 @@ from .concepts import concepts
 from .signals import without_templates
 from .topics import candidates, infer
 
-VERSION = 2
+VERSION = 3
 SOURCES = {"greenhouse", "lever", "ashby"}
 LEVELS = ("all", "junior")
 
@@ -54,6 +54,8 @@ ML = {"Machine learning", "PyTorch", "TensorFlow", "scikit-learn"}
 ANALYSIS = {"SQL", "Power BI", "Tableau", "dbt", "R"}
 CORE = QUANT | ANALYSIS | ML | {"Python", "Spark"}
 AREA_NAMES = tuple(AREAS)
+# Report adjacent duties only after an ad qualifies for the core sample.
+SUPPORTING = {"Data pipelines", "Model deployment"}
 
 
 def responsibilities(text, duties, skills):
@@ -134,7 +136,7 @@ def responsibilities(text, duties, skills):
         return set()
     if areas == {evaluation} and not relevant & ML:
         return set()
-    return areas
+    return areas | (duties & SUPPORTING) if areas else set()
 
 
 # The public vocabulary contains normalized occupation names only. First match wins.

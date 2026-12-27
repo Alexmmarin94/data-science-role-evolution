@@ -8,8 +8,15 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 
 
-VERSION = 2
+VERSION = 3
 MODELED = {"Experimentation", "Causal inference", "Machine learning", "LLMs"}
+# Single source for the extractor, publication checks and both dashboard builds.
+TOPIC_GROUPS = {
+    "Experimentation": ("A/B testing", "Experimental design"),
+    "BI tools": ("Power BI", "Tableau"),
+    "ML frameworks": ("PyTorch", "TensorFlow", "scikit-learn"),
+    "Cloud platforms": ("AWS", "Azure", "GCP"),
+}
 
 
 def check_topics(group):
@@ -25,9 +32,13 @@ def check_topics(group):
         if requested.get(key, 0) + preferred.get(key, 0) > mentions.get(key, 0):
             raise ValueError("Inconsistent skill contexts")
     for counts in (mentions, requested):
-        for narrow in ("A/B testing", "Experimental design"):
-            if counts.get(narrow, 0) > counts.get("Experimentation", 0):
-                raise ValueError("Inconsistent experimentation counts")
+        for parent, children in TOPIC_GROUPS.items():
+            total = counts.get(parent, 0)
+            parts = [counts.get(child, 0) for child in children]
+            if max(parts) > total or (
+                parent != "Experimentation" and total > sum(parts)
+            ):
+                raise ValueError("Inconsistent topic group counts")
 
 
 def check_observed(day, panel):
@@ -144,6 +155,7 @@ def check_federal(archive):
 def dashboard_data(series):
     archive = json.loads((ROOT / "federal.json").read_text())
     check_federal(archive)
+    series = {**series, "topicGroups": TOPIC_GROUPS}
     if series["days"][0]["date"] > archive["through"]:
         return {**series, "federal": archive}
     return series

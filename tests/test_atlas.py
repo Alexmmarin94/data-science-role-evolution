@@ -14,7 +14,7 @@ BOARD = "greenhouse/example"
 DAY = "2026-12-26"
 
 
-def example(day=DAY, title="Senior Product Analyst"):
+def example(day=DAY, title="Senior Product Analyst", tasks=()):
     coverage = {
         "date": day,
         "boards": {
@@ -48,7 +48,12 @@ def example(day=DAY, title="Senior Product Analyst"):
         schema=["board", "job_id", "skill", "context"],
         orient="row",
     )
-    return classify_ads(frame, pl.DataFrame(), skill_rows, coverage), coverage
+    evidence = pl.DataFrame(
+        [(BOARD, "secret-1", task, accepted) for task, accepted in tasks],
+        schema=["board", "job_id", "task", "accepted"],
+        orient="row",
+    )
+    return classify_ads(frame, evidence, skill_rows, coverage), coverage
 
 
 def test_select_before_title_count_once_and_protect_text():
@@ -233,6 +238,7 @@ def test_app_validates_and_exports_only_counts():
     assert "secret-1" not in page
     assert "Open jobs over time" in page
     # The previously deployed feed did not include full-coverage counts.
+    saved["days"] = saved["days"][:1]
     observed = saved["days"][0].pop("observed")
     assert checked(saved)["days"][0]["observed"] == observed
     assert "observed" not in saved["days"][0]
@@ -313,6 +319,8 @@ def test_named_causal_methods(term):
         {"inferred": {"SQL": 1}},
         {"inferred": {"LLMs": 1}, "mentions": {"LLMs": 1, "SQL": 1, "R": 1}},
         {"mentions": {"SQL": 1, "R": 1, "A/B testing": 1}},
+        {"mentions": {"SQL": 1, "R": 1, "Power BI": 1}},
+        {"mentions": {"SQL": 1, "R": 1, "ML frameworks": 1}},
         {"mentions": {}},
     ],
 )
@@ -332,3 +340,62 @@ def test_reporting_versions_and_semantic_vocabulary_agree():
 
     assert trend_data.VERSION == VERSION
     assert trend_data.MODELED == TOPICS.keys()
+
+
+def test_additional_duties_change_links_only_after_admission():
+    extra = {"Data pipelines", "Model deployment"}
+    assert not responsibilities("", extra, {"Python": "required", "SQL": "work"})
+    ref, _ = example(title="Junior Product Analyst")
+    report, coverage = example(
+        title="Junior Product Analyst",
+        tasks=[
+            ("Data pipelines", True),
+            ("Model deployment", True),
+            ("Data pipelines", True),
+        ],
+    )
+    validate(report, coverage)
+    for level in ("all", "junior"):
+        original = ref["boards"][BOARD][level]
+        group = report["boards"][BOARD][level]
+        for key in group.keys() - {"areas", "links"}:
+            assert group[key] == original[key]
+        for area in extra:
+            assert (
+                group["areas"][area] == group["links"][area + "|Product Analyst"] == 1
+            )
+    ignored, _ = example(
+        title="Junior Product Analyst", tasks=[("Model deployment", False)]
+    )
+    assert ignored == ref
+    for level in ("all", "junior"):
+        g = report["boards"][BOARD][level]
+        g["areas"] = {"Data pipelines": 1}
+        g["links"] = {"Data pipelines|Product Analyst": 1}
+    with pytest.raises(ValueError):
+        validate(report, coverage)
+
+
+def test_topic_groups_count_each_job_once_and_keep_strongest_context():
+    from observatory.cohort import empty, record
+    from observatory.concepts import concepts
+    from observatory.semantic.language import extract
+
+    text = (
+        "Requirements: A/B tests, experimental design, Azure, AWS and Tableau. "
+        "Preferred skills: Experimentation, GCP, PyTorch, TensorFlow, Power BI."
+    )
+    group = empty()
+    record(group, "Data Scientist", set(), concepts(text, extract(text)[0]))
+    for topic in ["Experimentation", "BI tools", "Cloud platforms"]:
+        assert group["mentions"][topic] == group["requested"][topic] == 1
+        assert topic not in group["preferred"]
+    assert (
+        group["mentions"]["ML frameworks"] == group["preferred"]["ML frameworks"] == 1
+    )
+    assert (
+        group["requested"]["A/B testing"]
+        == group["requested"]["Experimental design"]
+        == 1
+    )
+    assert "ML frameworks" not in group["requested"]
