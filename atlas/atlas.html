@@ -340,10 +340,10 @@
   #atlas .range{gap:8px}
 }
 
-/* The first view is one listing sample. The second compares snapshots. */
+/* Period listings, annual federal data and daily snapshots have separate views. */
 #atlas [hidden]{display:none!important}
 #atlas .views{display:flex;align-self:stretch;gap:24px;margin:0 auto 0 32px}
-#atlas .views button{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;font-size:15px;font-weight:580;color:var(--muted)}
+#atlas .views button{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;font-size:15px;font-weight:580;color:var(--muted);white-space:nowrap}
 #atlas .views button[aria-pressed=true],#atlas .views button:hover{color:var(--accent)}
 #atlas .views button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--accent);border-radius:4px 4px 0 0}
 #atlas .views svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -379,8 +379,6 @@
 #atlas .minidays{display:flex;flex-wrap:wrap;gap:6px 16px}
 #atlas .mixdetail .graph,#atlas .volume .graph{height:104px;margin:18px 10px 44px 38px}
 #atlas #atmoreterms{margin-top:11px}
-#atlas .breakline{display:flex;align-items:center;gap:15px;margin:32px 0 20px;font-size:13px;font-weight:600;color:#166865}
-#atlas .breakline:before,#atlas .breakline:after{content:"";flex:1;border-top:1px dashed #91b9b9}
 #atlas .counts h2{color:var(--ink)}
 #atlas .counts .sub{font-size:14px}
 #atlas .counts table{margin-top:2px}
@@ -391,10 +389,15 @@
 #atlas .profile-trend .profile-note{font-size:12px}
 #atlas .profile-label{color:var(--muted);margin-top:6px}
 #atlas .coverage{margin-top:16px}
-@media(max-width:1050px){
+@media(max-width:1180px){
   #atlas .views{gap:16px;margin-left:10px}
   #atlas .stamp{gap:12px}
   #atlas .stamp .region{display:none}
+}
+@media(max-width:970px){
+  #atlas .stamp .export span{display:none}
+  #atlas .views{gap:14px;margin-left:2px}
+  #atlas .views button{font-size:14px}
 }
 @media(max-width:900px){
   #atlas .mixhead{align-items:flex-start}
@@ -407,7 +410,6 @@
   #atlas .top{height:auto;flex-wrap:wrap;gap:0;padding-top:10px}
   #atlas .views{order:3;flex:0 0 100%;gap:24px;margin:4px 0 0}
   #atlas .views button{height:43px;font-size:14px}
-  #atlas .stamp .export span{display:none}
   #atlas .stamp{font-size:12px}
   #atlas .intro{padding:20px 0 17px}
   #atlas .range .modes{width:100%;justify-content:space-between;gap:6px}
@@ -430,13 +432,20 @@
   #atlas .counts .sub{font-size:13px}
 }
 @media(max-width:560px){
+  #atlas .views{justify-content:space-between;gap:6px}
+  #atlas .views button{gap:4px;font-size:13px}
+  #atlas .views svg{width:15px}
   #atlas .dateset label{flex-direction:column;align-items:stretch}
   #atlas .dateset{align-items:end;gap:5px}
   #atlas .dateset select{font-size:12px;max-width:31%}
   #atlas .dateset input{font-size:12px;padding:6px 3px}
   #atlas .sample-caption .dot{display:none}
 }
+@media(max-width:400px){
+  #atlas .views svg{display:none}
+}
 @media(max-width:375px){
+  #atlas .views button{font-size:12px}
   #atlas .range .switch button{font-size:12px;padding:6px 2px}
   #atlas .mixhead .switch button{font-size:12px}
   #atlas .mixrow small{font-size:10px}
@@ -459,13 +468,17 @@
       <button id="atroles" aria-pressed="true" aria-controls="atresults">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h3c4 0 4 12 8 12h3M3 16h3c4 0 4-12 8-12h3"/></svg>Roles &amp; skills
       </button>
+      <button id="atyearly" aria-pressed="false" aria-controls="atyearpanel" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14l5-6 4 3 6-7M12 4h5v5"/></svg>Yearly trends
+      </button>
       <button id="attrends" aria-pressed="false" aria-controls="atresults">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14l5-6 4 3 6-7M12 4h5v5"/></svg>Trends
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17h14M5 13V9m5 4V3m5 10V6"/></svg>Daily trends
       </button>
     </nav>
     <div class="row stamp">
       <span class="region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>United States</span>
-      <span>Updated <time id="atdate"></time></span>
+      <span id="atupdated">Updated <time id="atdate"></time></span>
+      <span id="atyears" hidden>Jan 2022 – Nov 2026</span>
       <button id="atcsv" class="export" title="Download daily aggregate counts" aria-label="Download daily aggregate counts as CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Export CSV</span></button>
     </div>
   </div></div>
@@ -493,16 +506,21 @@
       </div>
     </div>
     <div id="atresults"></div>
+    <section id="atyearpanel" class="box archive" aria-label="Annual USAJOBS data" hidden></section>
     <dialog id="atprofile" aria-labelledby="atprofiletitle" aria-describedby="atdescription"></dialog>
     <div class="foot">
-      <details><summary>How are jobs selected?</summary>
+      <details id="atannualmethod" hidden><summary>Which jobs are in the historical sample?</summary>
+        <p>We reviewed US federal announcements in three occupational series on USAJOBS — Operations Research, Statistics and Data Science. We removed duplicate descriptions and selected analytical work using the same responsibility and skill checks as in the daily sample.</p>
+        <p>Each column covers the matching announcements opened that year. The final year runs through November. The federal archive combines all seniority levels and covers different employers from the daily sample.</p>
+      </details>
+      <details id="atdailymethod"><summary>How are jobs selected?</summary>
         <p id="atmethod"></p>
         <p>We look for analytical work and supporting skills in English descriptions. Local language models and rules detect responsibilities. Only then do we read the job title. Titles are normalized to a fixed vocabulary, so “Senior Data Scientist, Growth” counts as Data Scientist. Unrecognized names stay in “Other titles”.</p>
         <p>Building data pipelines and deploying models appear as additional activities only when a job already qualifies on analytical work. The main chart lists the ten most frequent recognized titles. The second chart groups additional titles with similar work and shows only titles with at least five jobs. Use “View all titles” for the full count.</p>
         <p>Each role profile opens with a general description. Its skill and responsibility percentages use jobs with that title in the selected sample. One job can list several activities and skills.</p>
         <p>New jobs are ads we first saw after the initial capture. We check previous posting IDs and exact copies on each board. A first observation can lag publication. Reposts with different IDs and wording can count again. An ad disappearing from the panel does not establish that the job was filled.</p>
         <p>“All listings” combines jobs open on the first observation in the range with first appearances on later dates. We keep the original classification for each contribution. Returning listings and edits to older jobs do not count as new. “New only” includes first appearances throughout the range, including the start date when available.</p>
-        <p>The daily sample uses boards that responded on every date. A board can report zero openings. If a board misses a date, we recalculate the series on the remaining boards. In Trends, the coverage details below Daily counts show original totals whenever coverage differs.</p>
+        <p>The daily sample uses boards that responded on every date. A board can report zero openings. If a board misses a date, we recalculate the series on the remaining boards. In Daily trends, the coverage details below Daily counts show original totals whenever coverage differs.</p>
         <p>Junior includes explicit junior, entry-level, early-career, new graduate and level I titles, excluding internships and senior or managerial titles. Missing seniority is never assumed to mean junior.</p>
         <p>Skills used for selection can appear more often in this sample. The rules can miss relevant jobs or include related roles. Shifts in shares describe this panel and cannot establish that an employer renamed a role.</p>
       </details>
@@ -510,7 +528,7 @@
     </div>
   </div>
 </div>
-<script>function drawAtlas(root, db) {
+<script>function drawAtlas(root, db, initialView=new URLSearchParams(location.search).get("view")) {
   const el = key => root.querySelector("#at"+key);
   const latest = db.days.at(-1), first = db.days[0];
   const fmt = n => n.toLocaleString("en-US");
@@ -529,7 +547,7 @@
   let level="all", showTitles=false, showSkills=false;
   el("date").textContent=date(latest.date);
   el("method").textContent="We reviewed "+fmt(latest.text)+" US job descriptions on "+fmt(latest.active)+" hiring boards. Greenhouse, Ashby and Lever provide text without a title filter. SmartRecruiters is excluded because its text was collected for selected titles only. Technology employers are overrepresented.";
-  el("foot").textContent=fmt(latest.text)+" US descriptions · "+fmt(latest.active)+" of "+fmt(db.panel)+" boards with descriptions · "+(db.days.length===1 ? "First observation" : db.days.length+" daily observations");
+  const dailyFoot=fmt(latest.text)+" US descriptions · "+fmt(latest.active)+" of "+fmt(db.panel)+" boards with descriptions · "+(db.days.length===1 ? "First observation" : db.days.length+" daily observations");
   const fact = (n,label,cls="") => '<div class="fact '+cls+'"><b>'+n+'</b><small>'+label+'</small></div>';
   const highlight = (label,color,v) => '<div class="hlrow">'+dot(color)+label+'<span class="value">'+v+'</span></div>';
   const toggle = (id,label) => '<button class="link" id="at'+id+'" aria-expanded="false">'+label+arrow+'</button>';
@@ -548,7 +566,9 @@
   const shift = (stamp,n)=>new Date(Date.parse(stamp)+n*86400000).toISOString().slice(0,10);
   const fields=["titles","areas","links","requested","preferred","mentions","inferred","titleSkills"];
   const hasIntake = Object.hasOwn(first,"new");
-  let view="roles", mix="titles";
+  const views=["roles","yearly","trends"];
+  el("yearly").hidden=!db.federal;
+  let view=db.federal&&initialView==="yearly"?"yearly":"roles", mix="titles";
   let days, arrivals, sample, period, onlyNew=false, preset=30, focusArea="";
   const from=el("from"), to=el("to");
   for(const field of [from,to]){
@@ -1102,22 +1122,24 @@
   };
 
   function drawArchive(){
-    if(!db.federal||level!=="all")return;
-    const target=document.createElement("section");
-    target.className="box archive";
-    el("results").insertAdjacentHTML("beforeend",'<div class="breakline">Separate historical sample · USAJOBS</div>');
-    el("results").append(target);
+    const target=el("yearpanel");
     const years=db.federal.years, groups=years;
+    const total=fmt(sum(years.map(row=>row.n)));
+    el("headline").innerHTML='Skills &amp; titles <em>over time.</em>';
+    el("subtitle").textContent="Explore "+total+" US federal job postings from January 2022 through November 2026.";
+    el("foot").textContent=total+" matching postings · "+fmt(sum(years.map(row=>row.unique)))+" unique US descriptions · USAJOBS";
+    // Keep the selected measure, search and expanded row when switching views.
+    if(target.childElementCount)return;
     const names=key=>[...new Set(years.flatMap(g=>Object.keys(g[key])))].filter(k=>k!=="Other titles");
     const allTerms=[...new Set([...semanticTopics,"Generative AI","BI tools","Cloud platforms",...names("mentions"),...members])];
     const skills=allTerms.filter(k=>!members.has(k));
     const titles=names("titles").sort((a,b)=>count(years.at(-1),"titles",b)-count(years.at(-1),"titles",a)||a.localeCompare(b,"en"));
-    const categories={topics:"Topics",requested:"Qualifications",titles:"Job titles"};
+    const categories={topics:"Topics",requested:"Skills",titles:"Job titles"};
     let mode="topics", expanded=false, selected="";
-    target.innerHTML='<div class="row between archivehead"><h2>Federal job postings · 2022–2026</h2>'+
+    target.innerHTML='<div class="row between archivehead"><h2>Share of postings by year</h2>'+
       '<div class="switch" role="group" aria-label="Measure">'+Object.entries(categories).map(([id,label])=>
         '<button data-mode="'+id+'">'+label+'</button>').join("")+'</div></div>'+
-      '<div class="sourcechange">January 2022 to November 2026 · New federal postings in three occupations. This archive uses a different set of employers and stays fixed when you change the dates above. Daily tracking began '+date(first.date)+'.</div>'+
+      '<div class="sourcechange"><b>USAJOBS · All levels</b> · This sample covers three federal occupations. Daily tracking began '+date(first.date)+' with a different set of employers.</div>'+
       '<div class="row between controls"><p id="atscope" class="sub"></p>'+
       '<label id="atinference"><input type="checkbox" id="atai" checked> Include AI estimates</label>'+
       '<input type="search" id="atsearch" aria-label="Filter rows" placeholder="Find a topic"></div>'+
@@ -1246,11 +1268,22 @@
     button.onclick=()=>{opened=!opened;show();};show();
   }
   function draw(){
+    for(const id of views)el(id).setAttribute("aria-pressed",id===view);
+    const yearly=view==="yearly";
+    for(const id of ["range","results","updated","dailymethod"])el(id).hidden=yearly;
+    for(const id of ["years","yearpanel","annualmethod"])el(id).hidden=!yearly;
+    const csvLabel=yearly?"Download annual USAJOBS counts as CSV":"Download daily aggregate counts as CSV";
+    el("csv").title=csvLabel;
+    el("csv").setAttribute("aria-label",csvLabel);
+    if(yearly){
+      drawArchive();
+      return;
+    }
+    el("foot").textContent=dailyFoot;
     selection();
     for(const id of ["all","junior"])el(id).setAttribute("aria-pressed",id===level);
-    for(const id of ["roles","trends"])el(id).setAttribute("aria-pressed",id===view);
     const trends=view==="trends";
-    el("headline").innerHTML=trends?'Data science <em>over time.</em>':'Data science, <em>by any name.</em>';
+    el("headline").innerHTML=trends?'Data science <em>day by day.</em>':'Data science, <em>by any name.</em>';
     el("subtitle").textContent=trends?"Compare the titles and skills in open jobs across dates.":"Explore the job titles behind data science work and the skills employers ask for.";
     el("sample").hidden=trends||!hasIntake;
     el("pool").setAttribute("aria-pressed",!onlyNew);
@@ -1264,7 +1297,6 @@
       target.innerHTML='<section id="atsnapshots" class="box"></section><div id="atvolume"></div>'+comparison();
       drawSnapshots();
       drawVolume();
-      drawArchive();
       return;
     }
     const g=sample;
@@ -1312,8 +1344,9 @@
   }
   for(const id of ["all","junior"])el(id).onclick=()=>{level=id;draw();};
   for(const id of ["pool","fresh"])el(id).onclick=()=>{onlyNew=id==="fresh";draw();};
-  for(const id of ["roles","trends"])el(id).onclick=()=>{view=id;draw();};
+  for(const id of views)el(id).onclick=()=>{view=id;draw();};
   el("csv").onclick=()=>{
+    if(view==="yearly")return el("pastcsv").click();
     const rows=[["from","to","level","sample","measure","label","jobs","share_percent","common_boards"]];
     function append(start,end,kind,g){
       rows.push([start,end,level,kind,"volume","Jobs",g?.n??"","",db.panel]);
