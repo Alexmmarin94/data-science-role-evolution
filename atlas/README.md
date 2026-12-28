@@ -4,6 +4,16 @@
 
 [Open Role Atlas](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Time series](series.json) · [Method](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md)
 
+## New jobs by day
+
+Count each listing when first observed. The initial capture establishes the baseline. Publication can precede discovery. [Download the daily series with new jobs and skills by title](hiring.json).
+
+| Date (UTC) | First appearances |
+|---|---:|
+| 2026-12-28 | 1 |
+| 2026-12-27 | 0 |
+| 2026-12-26 | Baseline |
+
 ## Open jobs over time
 
 Compare the same 369 boards across dates. Each ad counts once on each date it remains open. The last column also includes boards that only responded on some dates.
