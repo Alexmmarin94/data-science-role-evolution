@@ -36,6 +36,7 @@ function drawAtlas(root, db) {
   const shift = (stamp,n)=>new Date(Date.parse(stamp)+n*86400000).toISOString().slice(0,10);
   const fields=["titles","areas","links","requested","preferred","mentions","inferred","titleSkills"];
   const hasIntake = Object.hasOwn(first,"new");
+  let view="roles", mix="titles";
   let days, arrivals, sample, period, onlyNew=false, preset=30, focusArea="";
   const from=el("from"), to=el("to");
   for(const field of [from,to]){
@@ -57,8 +58,7 @@ function drawAtlas(root, db) {
     from.value=start<first.date?first.date:start;
     draw();
   }
-  const spans=el("range").querySelectorAll("[data-span]");
-  spans.forEach(b=>b.onclick=()=>setRange(+b.dataset.span));
+
   function combine(groups){
     const g={n:0};
     for(const key of fields)g[key]={};
@@ -71,24 +71,47 @@ function drawAtlas(root, db) {
   }
   const jobsLabel=(n,kind="")=>fmt(n)+" "+kind+(n===1?"job":"jobs");
   function selection(){
-    spans.forEach(b=>b.setAttribute("aria-pressed",+b.dataset.span===preset));
+    spanControl.value=String(preset);
     days=db.days.filter(d=>d.date>=from.value&&d.date<=to.value);
-    period=from.value===to.value?date(from.value):date(from.value)+" – "+date(to.value);
+    period=periodName(from.value,to.value);
     arrivals=days.filter(d=>d.new);
     if(!days.length)return;
     const entrants=arrivals.filter(d=>onlyNew||d.date!==days[0].date).map(d=>d.new[level]);
     sample=onlyNew?combine(entrants):combine([days[0][level],...entrants]);
   }
-  function scope(){
-    let detail;
-    if(onlyNew){
-      detail="Only first appearances in this period. The initial capture is excluded.";
-    }else{
-      const initial=days[0][level].n, extra=sample.n-initial;
-      detail=fmt(initial)+" open on "+date(days[0].date)+" + "+fmt(extra)+" first seen later. Each listing counts once.";
-    }
-    return '<div class="scopebar row between"><div><div class="smallcaps">Titles &amp; skills · '+period+'</div><p class="sub">'+detail+'</p></div>'+
-      (hasIntake?'<div class="switch" role="group" aria-label="Listings in the breakdown"><button id="atpool" aria-pressed="'+!onlyNew+'">Open at start + new</button><button id="atfresh" aria-pressed="'+onlyNew+'">New only</button></div>':"")+'</div>';
+  function periodName(start,end){
+    if(start===end)return date(start);
+    if(start.slice(0,7)===end.slice(0,7))return date(start).replace(",", "–"+Number(end.slice(8))+",");
+    if(start.slice(0,4)===end.slice(0,4))return date(start).split(",")[0]+" – "+date(end);
+    return date(start)+" – "+date(end);
+  }
+  function scopeLabel(){
+    return (onlyNew?"New only":"All listings")+" · "+(level==="junior"?"Junior":"All levels")+" · "+period;
+  }
+  function scopeExplanation(){
+    if(!hasIntake)return "Open on "+date(days[0].date)+". Earlier appearance dates are unavailable.";
+    if(onlyNew)return "Only jobs first seen during these dates."+(days[0]===first?" "+date(first.date)+" is the starting snapshot and is excluded.":"");
+    if(days.length===1)return "Jobs open on "+date(days[0].date)+". Each listing counts once.";
+    return fmt(days[0][level].n)+" open on "+date(days[0].date)+" + "+fmt(sample.n-days[0][level].n)+" first seen through "+date(days.at(-1).date)+". Each listing counts once.";
+  }
+  function sampleCaption(n=sample.n){
+    return '<div class="sample-caption">'+dot("#6250dc")+'<b>'+(n===sample.n?jobsLabel(n):fmt(n)+" of "+jobsLabel(sample.n))+'</b> · '+scopeLabel()+'</div>';
+  }
+  const spanControl=el("span");
+  const calendarDays=1+(Date.parse(latest.date)-Date.parse(first.date))/86400000;
+  for(const option of spanControl.options){
+    if(+option.value>0)option.disabled=+option.value>calendarDays;
+  }
+  spanControl.onchange=()=>setRange(+spanControl.value);
+  const canChart=values=>values.length>=7&&sum(values)>1;
+  function dailyTable(role){
+    const value=group=>role?group.titles[role]||0:group.n;
+    const rows=days.slice().reverse().map(d=>{
+      const observed=d.new&&d.new[level];
+      const fresh=observed?fmt(value(observed)):d===first?"Baseline":"—";
+      return '<tr><th scope="row">'+date(d.date)+'</th><td>'+fmt(value(d[level]))+'</td><td>'+fresh+'</td></tr>';
+    }).join("");
+    return '<div class="scroll"><table aria-label="Daily open and newly seen listings"><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Open that day</th><th scope="col">First seen</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
   }
   function searchGuide(g){
     const select=el("task");
@@ -179,9 +202,10 @@ function drawAtlas(root, db) {
       '<h2 id="atprofiletitle"></h2></div><button id="atdismiss" aria-label="Close role profile" autofocus>'+
       '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4"/></svg></button></header>'+
       '<div class="profile-body"><p id="atdescription"></p>'+
-      '<div class="profile-grid"><section class="profile-trend"><h3>New jobs by day</h3>'+
-      '<div class="row between"><div><strong>'+(counts.length?fmt(sum(counts)):"—")+'</strong><span> first seen</span></div></div>'+
-      '<span>'+period+'</span>'+
+      '<div class="profile-grid"><section class="profile-trend"><h3>Listings in this period</h3>'+
+      '<div class="row between"><div><strong>'+fmt(total)+'</strong><span> of '+jobsLabel(g.n)+'</span></div><span class="share">'+pct(total,g.n)+'</span></div>'+
+      '<div class="profile-label">'+(onlyNew?'New only':'All listings')+' · '+period+'</div>'+
+      '<div class="profile-note">'+(canChart(counts)?'New jobs by day':'Daily counts · First seen is a subset of open jobs.')+'</div>'+
       '<div id="atroleplot"></div></section>'+
       '<section class="profile-work"><h3>Responsibilities</h3><p class="sub">'+jobs+' · '+pct(total,g.n)+' of the selected sample'+'</p>'+
       bars+'<p class="profile-note">A job can include several responsibilities.'+
@@ -190,17 +214,16 @@ function drawAtlas(root, db) {
     el("profiletitle").textContent=title;
     el("description").textContent=db.roleDescriptions?.[title]||"These jobs involve data science work. The breakdown shows the activities employers describe for this title.";
     const plot=el("roleplot");
-    const label=(n)=>jobsLabel(n,"new ");
-    if(counts.length<2){
-      plot.innerHTML='<p class="profile-note">'+(counts.length?date(arrivals[0].date)+" · "+label(counts[0]):"The first snapshot has no arrival count.")+'</p>';
-    }else{
+    if(canChart(counts)){
       plot.innerHTML='<div class="graph" role="slider" tabindex="0" aria-label="Daily new jobs for this title"></div>'+
         '<div class="row between profile-reading"><span></span><b></b></div>';
       const reading=plot.querySelector(".profile-reading");
       countChart(plot.querySelector(".graph"),counts,(i,n)=>{
         reading.firstChild.textContent=date(arrivals[i].date);
-        reading.lastChild.textContent=label(n);
+        reading.lastChild.textContent=jobsLabel(n,"new ");
       });
+    }else{
+      plot.innerHTML='<div class="counts">'+dailyTable(title)+'</div>';
     }
     el("dismiss").onclick=()=>dialog.close();
     dialog.onclick=e=>{
@@ -326,16 +349,16 @@ function drawAtlas(root, db) {
     const info=el("mapinfo");
     if(rare.length)info.textContent="“Other & rare titles” combines unclassified jobs with "+rare.length+" additional "+(rare.length===1?"title":"titles")+" below "+minimumJobs+" jobs each. View all titles for exact counts.";
     if(!trigger)return;
-    el("maphelp").textContent+=" Select “more titles” to explore the next "+more.length+" titles.";
+
     const total=sum(more.map(r=>r.count));
     function toggleMap(open){
       clear();
       trigger.setAttribute("aria-expanded",open);
       details.hidden=!open;
       if(open){
-        details.innerHTML='<div class="row between maptitle"><div><div class="smallcaps">Additional titles · '+fmt(total)+' jobs</div>'+
-          '<h3 tabindex="-1">'+more.length+' more job titles</h3></div><button class="link" id="atclosemap">Close chart '+arrow+'</button></div>'+
-          '<p class="sub">Outside the top '+topLimit+', these titles have at least '+minimumJobs+' jobs each. Select a title to open its profile. Counts cover only these '+fmt(total)+' jobs.</p><div id="atdetailmap"></div>'+
+        details.innerHTML='<div class="row between maptitle"><div><div class="smallcaps">Additional titles</div>'+
+          '<h3 tabindex="-1">'+more.length+' more job titles</h3>'+sampleCaption(total)+'</div><button class="link" id="atclosemap">Close chart '+arrow+'</button></div>'+
+          '<p class="sub">Outside the top '+topLimit+', these titles have at least '+minimumJobs+' jobs each. Select a title to open its profile. </p><div id="atdetailmap"></div>'+
           '<button class="link" id="atbackmap">Back to the main chart '+arrow+'</button>';
         drawMap(el("detailmap"),g,more);
         el("closemap").onclick=el("backmap").onclick=()=>toggleMap(false);
@@ -367,51 +390,138 @@ function drawAtlas(root, db) {
       return '<div class="ranking" title="'+help+'"><span>'+k+'</span><div class="track" aria-label="'+help+'"><span style="background:#6655dc;width:'+100*a/g.n+'%"></span><span style="background:#c9c4fc;width:'+100*b/g.n+'%"></span></div><span class="value">'+pct(a,g.n)+'</span></div>';
     }).join("") || '<p class="sub">No identified skills for these listings.</p>';
   }
+  // On the Trends page each column has its own denominator, the open jobs that day.
+  function drawSnapshots(){
+    const modes={titles:"Job titles",requested:"Skills",areas:"Duties",topics:"Topics"};
+    const help={
+      titles:"Each job has one normalized title.",
+      requested:"Skills listed as qualifications. Preferred skills are excluded.",
+      areas:"A job can have several responsibilities.",
+      topics:"Topics include mentions anywhere in the listing. AI estimates apply to experimentation, causal inference, ML and LLMs."
+    };
+    const recent=days.at(-1)[level];
+    const limit=root.clientWidth<540?3:5;
+    const dates=days.length<=limit?days:Array.from({length:limit},(_,i)=>days[Math.round(i*(days.length-1)/(limit-1))]);
+    const panel=el("snapshots");
+    panel.innerHTML='<div class="row between mixhead"><h2>What employers are looking for</h2>'+
+      '<div class="switch" role="group" aria-label="Compare over time">'+Object.entries(modes).map(([key,title])=>
+        '<button data-mix="'+key+'">'+title+'</button>').join("")+'</div></div>'+
+      '<p class="sub">Each column shows the share of jobs open that day across the same '+fmt(db.panel)+' US hiring boards. '+(level==="junior"?"Junior listings only. ":"")+
+      (dates.length<days.length?"Select a row to see all "+fmt(days.length)+" daily observations.":"")+'</p>'+
+      '<div class="row between mixcontrols"><div><p id="atmixhelp"></p><label id="atestimates"><input type="checkbox" checked> Include AI estimates</label></div>'+
+      '<input id="atfindterm" type="search" aria-label="Search trends"></div>'+
+      '<div id="atgrid"></div><button id="atmoreterms" class="link"></button>';
+    const grid=el("grid"), search=el("findterm"), more=el("moreterms"), ai=el("estimates").querySelector("input");
+    const buttons=panel.querySelectorAll("[data-mix]");
+    let expanded=false, selected="";
+    function evidence(day){
+      if(mix!=="topics"&&mix!=="requested")return "";
+      const field=mix==="requested"?"requested":"mentions";
+      const g=day[level], items=[];
+      if(mix==="topics"&&semanticTopics.includes(selected)){
+        items.push(fmt(count(g,"mentions",selected))+" direct mentions");
+        if(ai.checked)items.push(fmt(count(g,"inferred",selected))+" AI estimates");
+      }
+      const methods=groupsByTopic[selected]||[];
+      if(methods.length){
+        const parts=methods.map(name=>name+" ("+fmt(count(g,field,name))+")");
+        items.push((field==="requested"?"Requested skills":"Direct mentions")+" within this group can overlap. "+parts.join(" · "));
+      }
+      return items.length?'<p class="mix-evidence"><b>'+date(day.date)+'</b> · '+items.join(" · ")+'</p>':"";
+    }
+    function render(){
+      const key=mix==="topics"&&!ai.checked?"mentions":mix;
+      const label=k=>mix==="areas"?activity[k][0]:k;
+      const fields=mix==="topics"?["mentions","inferred"]:[key];
+      const names=[...new Set(days.flatMap(d=>fields.flatMap(f=>Object.keys(d[level][f]))))]
+        .filter(k=>mix==="areas"?!!activity[k]:mix==="requested"?skillLabel(k):mix==="topics"?!members.has(k):k!=="Other titles");
+      const query=search.value.toLowerCase().trim();
+      const namesShown=names.filter(k=>[label(k),k,searchTerms[k]||"",...(groupsByTopic[k]||[])].some(s=>s.toLowerCase().includes(query)))
+        .sort((a,b)=>count(recent,key,b)-count(recent,key,a)||a.localeCompare(b,"en"));
+      const visible=expanded||query?namesShown:namesShown.slice(0,7);
+      const heading=dates.map(d=>'<span>'+date(d.date)+'<small>'+fmt(d[level].n)+' open</small></span>').join("");
+      const rows=visible.map((k,i)=>{
+        const open=selected===k;
+        const cells=dates.map(d=>{
+          const g=d[level], n=count(g,key,k);
+          const shade=n?0.07+0.29*Math.sqrt(n/g.n):0;
+          return '<span class="mixcell" style="background:rgba(132,114,252,'+shade+')">'+pct(n,g.n)+'<small>'+jobsLabel(n)+'</small></span>';
+        }).join("");
+        return '<button class="mixrow" aria-expanded="'+open+'" data-term="'+i+'"><span>'+arrow+label(k)+'</span>'+cells+'</button>'+
+          (open?'<div class="mixdetail"><p>'+((mix==="areas"?activity[k][2]:definitions[k])||help[mix])+'</p><div id="attermhistory"></div></div>':"");
+      });
+      grid.style.setProperty("--columns",dates.length);
+      grid.innerHTML=rows.length?'<div class="mixrow mixlabels"><span>'+modes[mix]+'</span>'+heading+'</div>'+rows.join(""):'<p class="sub">No matches for this selection.</p>';
+      grid.querySelectorAll("button").forEach(button=>button.onclick=()=>{
+        const i=button.dataset.term;
+        selected=selected===visible[i]?"":visible[i];
+        render();
+        grid.querySelectorAll("button")[i].focus({preventScroll:true});
+      });
+      if(el("termhistory")){
+        const holder=el("termhistory");
+        const values=days.map(d=>count(d[level],key,selected));
+        if(canChart(values)){
+          holder.innerHTML='<div class="dailyDetail"><b>Open jobs · '+label(selected)+'</b><span></span></div><div class="graph" tabindex="0" role="slider" aria-label="Open jobs per day"></div><div id="atevidence"></div>';
+          countChart(holder.querySelector(".graph"),values,(i,n)=>{
+            holder.querySelector(".dailyDetail span").textContent=date(days[i].date)+" · "+fmt(n)+" of "+jobsLabel(days[i][level].n,"open ")+" ("+pct(n,days[i][level].n)+")";
+            el("evidence").innerHTML=evidence(days[i]);
+          },days,"open ");
+        }else if(days.length>dates.length){
+          holder.innerHTML='<div class="minidays">'+days.map((d,i)=>'<span>'+date(d.date)+' · '+jobsLabel(values[i])+'</span>').join("")+'</div>'+evidence(days.at(-1));
+        }else{
+          holder.innerHTML=evidence(days.at(-1))||'<p>'+dates.map((d,i)=>date(d.date)+" · "+fmt(values[i])+" of "+jobsLabel(d[level].n,"open ")).join(" &nbsp; / &nbsp; ")+'</p>';
+        }
+      }
+      more.hidden=!!query||namesShown.length<=7;
+      more.innerHTML=(expanded?"Show fewer":"View all "+fmt(namesShown.length)+" "+modes[mix].toLowerCase())+arrow;
+      more.setAttribute("aria-expanded",expanded);
+    }
+    function choose(mode){
+      mix=mode;
+      buttons.forEach(b=>b.setAttribute("aria-pressed",b.dataset.mix===mix));
+      search.placeholder="Search "+modes[mix].toLowerCase();
+      el("mixhelp").textContent=help[mix];
+      el("estimates").hidden=mix!=="topics";
+      search.value="";selected="";expanded=false;render();
+    }
+    buttons.forEach(b=>b.onclick=()=>choose(b.dataset.mix));
+    search.oninput=()=>{selected="";render();};
+    more.onclick=()=>{expanded=!expanded;render();};
+    ai.onchange=render;
+    choose(mix);
+  }
+
   function drawVolume(){
     const container=el("volume");
-    const rows=days.slice().reverse().map(d=>'<tr><th scope="row">'+date(d.date)+'</th>'+
-      '<td>'+(d.new?fmt(d.new[level].n):d===first?"Baseline":"—")+'</td><td>'+fmt(d[level].n)+'</td><td>'+(d.observed?fmt(d.observed[level]):"—")+'</td><td>'+(d.observed?fmt(d.observed.boards):"—")+'</td></tr>').join("");
-    const table='<details class="counts"><summary>Daily counts &amp; open jobs</summary>'+
-      '<p>New and open jobs use the same '+fmt(db.panel)+' boards. The final two columns cover all reporting boards on each date. A listing may stay open for many days.</p>'+
-      '<div class="scroll"><table><thead><tr><th scope="col">Date (UTC)</th><th scope="col">New jobs</th><th scope="col">Open jobs</th><th scope="col">Open jobs<br>All boards</th><th scope="col">Reporting<br>boards</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>';
     const counts=arrivals.map(d=>d.new[level].n);
     const total=sum(counts);
-    const heading='<div class="row between"><h2>New jobs by day</h2>'+(counts.length?'<span class="periodtotal">'+jobsLabel(total,"new ")+' in range</span>':"")+'</div>';
-    const note='<p class="sub">Counted once, on the day we first see the listing. The posting date may be earlier. '+(days[0]===first?date(first.date)+' is the starting snapshot. ':"")+
-      (days.length<1+(Date.parse(to.value)-Date.parse(from.value))/86400000?"Missing observations leave gaps. ":"")+'</p>';
-    let body;
-    if(!counts.length){
-      body='<p class="sub">There is no earlier capture to compare. The first snapshot contains '+jobsLabel(days[0][level].n,"open ")+'.</p>';
-    }else{
-      body='<div class="history"><div class="reading"><div class="smallcaps" id="atwhen"></div><strong id="atnumber"></strong> <span id="atunit"></span>'+
-        '<div id="atchange"></div><span id="atsince"></span></div>'+
-        (counts.length===1?'<div class="onepoint">One tracked day in this range. Select a longer period to see the trend.</div>':
-        '<div class="graph" id="atplot" role="slider" tabindex="0" aria-label="New jobs by first observation"></div>')+'</div>';
-    }
-    container.innerHTML='<section class="box volume">'+heading+note+body+table+'</section>';
-    function read(i,n){
-      const d=arrivals[i], labels=rank(d.new[level].titles).filter(t=>t!=="Other titles");
-      el("when").textContent=date(d.date);
-      el("number").textContent=fmt(n);
-      el("unit").textContent=n===1?"new job":"new jobs";
-      el("change").textContent=labels.slice(0,2).join(" · ")+(labels.length>2?" +"+(labels.length-2):"");
-      el("since").textContent=jobsLabel(d[level].n,"open ")+" on this date";
-    }
-    if(counts.length===1)read(0,counts[0]);
-    if(counts.length>1)countChart(el("plot"),counts,read);
+    const note=(days[0]===first?"The first day is our baseline. ":"")+
+      "A listing counts as new when we first see it, which can be later than its publication date. New jobs are included in that day’s open total.";
+    const chart=canChart(counts)?'<div class="dailyDetail"><b>New jobs by day</b><span id="atreading"></span></div>'+
+        '<div class="graph" id="atplot" role="slider" tabindex="0" aria-label="New jobs by first observation"></div>':"";
+    const boards=days.some(d=>d.observed&&d.observed.boards!==db.panel)?
+      '<details class="coverage"><summary>Coverage on all reporting boards</summary><div class="scroll"><table><thead><tr><th>Date</th><th>Open jobs</th><th>Boards</th></tr></thead><tbody>'+
+      days.slice().reverse().map(d=>'<tr><th>'+date(d.date)+'</th><td>'+(d.observed?fmt(d.observed[level]):"—")+'</td><td>'+(d.observed?fmt(d.observed.boards):"—")+'</td></tr>').join("")+'</tbody></table></div></details>':"";
+    container.innerHTML='<section class="box counts volume"><div class="row between"><h2 tabindex="-1">Daily counts</h2><span class="smallcaps">'+(level==="junior"?"Junior · ":"")+period+'</span></div>'+
+      '<p class="sub">'+note+(days.length<1+(Date.parse(to.value)-Date.parse(from.value))/86400000?" Days without a capture are omitted.":"")+'</p>'+
+      chart+dailyTable()+boards+'</section>';
+    if(chart)countChart(el("plot"),counts,(i,n)=>{
+      el("reading").textContent=date(arrivals[i].date)+" · "+jobsLabel(n,"new ")+" · "+fmt(total)+" in this period";
+    });
   }
 
   // Both the full panel and a title profile use actual observation dates.
-  function countChart(plot,values,read){
-    const start=Date.parse(arrivals[0].date), span=Date.parse(arrivals.at(-1).date)-start;
+  function countChart(plot,values,read,timeline=arrivals,kind="new "){
+    const start=Date.parse(timeline[0].date), span=Date.parse(timeline.at(-1).date)-start;
     const max=Math.max(...values);
     const step=Math.max(1,Math.ceil(max/2));
     const low=0, high=step*2;
-    const points=arrivals.map((d,i)=>({
+    const points=timeline.map((d,i)=>({
       x:100*(Date.parse(d.date)-start)/span,
       y:100*(high-values[i])/(high-low),
       // Do not connect observations across unobserved days.
-      gap:i>0 && Date.parse(d.date)-Date.parse(arrivals[i-1].date)>86400000
+      gap:i>0 && Date.parse(d.date)-Date.parse(timeline[i-1].date)>86400000
     }));
     const line=points.map(({x,y,gap},i)=>(!i||gap?"M":"L")+x+","+y).join(" ");
     const marks=points.map(({x,y,gap},i)=>points.length<40||!i||i===points.length-1||gap||points[i+1].gap?
@@ -419,7 +529,7 @@ function drawAtlas(root, db) {
     const axis=[high,low+step,low].map((n,i)=>'<div class="gridline" style="top:'+i*50+'%"><span>'+fmt(n)+'</span></div>').join("");
     plot.innerHTML=axis+
       '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="'+line+'" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'+marks+
-      '<div class="cursor"><i></i></div><div class="row between dates"><span>'+date(arrivals[0].date)+'</span><span>'+date(arrivals.at(-1).date)+'</span></div>';
+      '<div class="cursor"><i></i></div><div class="row between dates"><span>'+date(timeline[0].date)+'</span><span>'+date(timeline.at(-1).date)+'</span></div>';
     plot.setAttribute("aria-valuemin",1);
     plot.setAttribute("aria-valuemax",points.length);
     const cursor=plot.querySelector(".cursor"), last=values.length-1;
@@ -431,7 +541,7 @@ function drawAtlas(root, db) {
       cursor.style.left=points[index].x+"%";
       cursor.firstChild.style.top=points[index].y+"%";
       plot.setAttribute("aria-valuenow",index+1);
-      plot.setAttribute("aria-valuetext",date(arrivals[index].date)+", "+fmt(n)+(n===1?" new job":" new jobs"));
+      plot.setAttribute("aria-valuetext",date(timeline[index].date)+", "+jobsLabel(n,kind));
     }
     function inspect(event){
       const box=plot.getBoundingClientRect();
@@ -483,29 +593,28 @@ function drawAtlas(root, db) {
     if(!db.federal||level!=="all")return;
     const target=document.createElement("section");
     target.className="box archive";
+    el("results").insertAdjacentHTML("beforeend",'<div class="breakline">Separate historical sample · USAJOBS</div>');
     el("results").append(target);
-    const years=db.federal.years, groups=[...years,sample];
-    const names=key=>[...new Set([...years,...db.days.map(d=>d.all)].flatMap(g=>Object.keys(g[key])))].filter(k=>k!=="Other titles");
+    const years=db.federal.years, groups=years;
+    const names=key=>[...new Set(years.flatMap(g=>Object.keys(g[key])))].filter(k=>k!=="Other titles");
     const allTerms=[...new Set([...semanticTopics,"Generative AI","BI tools","Cloud platforms",...names("mentions"),...members])];
     const skills=allTerms.filter(k=>!members.has(k));
-    const titles=names("titles").sort((a,b)=>count(sample,"titles",b)-count(sample,"titles",a)||a.localeCompare(b,"en"));
+    const titles=names("titles").sort((a,b)=>count(years.at(-1),"titles",b)-count(years.at(-1),"titles",a)||a.localeCompare(b,"en"));
     const categories={topics:"Topics",requested:"Qualifications",titles:"Job titles"};
     let mode="topics", expanded=false, selected="";
-    target.innerHTML='<div class="row between archivehead"><h2>Skills &amp; titles over time</h2>'+
+    target.innerHTML='<div class="row between archivehead"><h2>Federal job postings · 2022–2026</h2>'+
       '<div class="switch" role="group" aria-label="Measure">'+Object.entries(categories).map(([id,label])=>
         '<button data-mode="'+id+'">'+label+'</button>').join("")+'</div></div>'+
-      '<div class="sourcechange"><b>Daily tracking began '+date(first.date)+'.</b> Through November 2026, USAJOBS covers new federal postings in three occupations. Role Atlas shows the selected sample across employers and titles. Daily changes and junior breakdowns are unavailable for the earlier period. Compare trends within each source.</div>'+
+      '<div class="sourcechange">January 2022 to November 2026 · New federal postings in three occupations. This archive uses a different set of employers and stays fixed when you change the dates above. Daily tracking began '+date(first.date)+'.</div>'+
       '<div class="row between controls"><p id="atscope" class="sub"></p>'+
       '<label id="atinference"><input type="checkbox" id="atai" checked> Include AI estimates</label>'+
       '<input type="search" id="atsearch" aria-label="Filter rows" placeholder="Find a topic"></div>'+
-      '<div class="origins"><span>'+dot("#088984")+'USAJOBS · New federal postings by year</span>'+
-      '<span>'+dot("#6551d9")+'Role Atlas · '+(onlyNew?'New only':'Open at start + new')+' · '+period+'</span></div>'+
       '<div class="matrix years"><span>Select a row for counts</span><span>Federal trend</span>'+
       years.map(r=>'<span>'+r.year+(r===years.at(-1)?"*":"")+'<small>n='+fmt(r.n)+'</small></span>').join("")+
-      '<span class="live">Selection<small>n='+fmt(sample.n)+'</small></span></div>'+
+      '</div>'+
       '<div id="atmatrix"></div><button class="link" id="atshow"></button>'+
       '<p class="sub caveat">* January–November 2026. Each line uses its own scale. The small 2025 sample makes its percentages less stable. Zero means no matches in the selected ads.</p>'+
-      '<p class="sub">The dashed line separates two samples. Differences across it may reflect the change in employers and collection method.</p>'+
+
       '<div class="row between sources"><a href="https://developer.usajobs.gov/api-reference/get-api-announcementtext" target="_blank" rel="noopener">USAJOBS archive</a>'+
       '<button class="link" id="atpastcsv">Download annual counts ↓</button></div>';
     const search=el("search"), ai=el("ai"), more=el("show");
@@ -528,45 +637,35 @@ function drawAtlas(root, db) {
         (modeled?" MiniLM compares passages with examples and counterexamples. AI-only matches are estimates and never count as qualifications.":" Only direct wording counts here.");
       const metrics=isTitle?[["titles","Matching jobs"]]:[["mentions","Named in the ad"],
         ...(modeled?[["inferred","AI only"],["topics","Named or inferred"]]:[]),["requested","As a qualification"]];
-      const period=(g,i)=>i===years.length?"Selection":g.year;
+
       const breakdown=children.length?'<p class="subgroup">'+(mode==="requested"?"Qualifications":"Direct mentions")+' within '+name+' · A job can appear in several rows below. It counts once in the group.</p>'+
         children.map(child=>'<div class="matrix specific"><span>'+child+'</span>'+
           groups.map(g=>'<span>'+fmt(count(g,childKey,child))+'</span>').join("")+'</div>').join(""):"";
       return '<div class="evidence"><p>'+note+'</p><div class="breakdown">'+
-        '<div class="matrix"><span>Job counts</span>'+groups.map((g,i)=>'<span>'+period(g,i)+'</span>').join("")+'</div>'+
+        '<div class="matrix"><span>Job counts</span>'+groups.map(g=>'<span>'+g.year+'</span>').join("")+'</div>'+
         metrics.map(([key,label])=>'<div class="matrix '+(key===measure()?"readingnow":"")+'"><span>'+label+'</span>'+
-          groups.map(g=>'<span>'+fmt(count(g,key,name))+'</span>').join("")+'</div>').join("")+breakdown+'</div>'+
-        (arrivals.length>1?'<div class="dailyDetail"><b>New jobs by day · '+name+'</b><span></span></div><div class="graph" role="slider" tabindex="0" aria-label="Daily first appearances for '+name+'"></div>':"")+'</div>';
+          groups.map(g=>'<span>'+fmt(count(g,key,name))+'</span>').join("")+'</div>').join("")+breakdown+'</div></div>';
     }
     function measure(){return mode==="topics"&&!ai.checked?"mentions":mode;}
     function render(){
       const key=measure(), query=search.value.trim().toLowerCase();
       const labels=(mode==="titles"?titles:skills).slice();
-      if(mode!=="topics")labels.sort((a,b)=>count(sample,key,b)-count(sample,key,a)||a.localeCompare(b,"en"));
+      if(mode!=="topics")labels.sort((a,b)=>count(years.at(-1),key,b)-count(years.at(-1),key,a)||a.localeCompare(b,"en"));
       const matches=k=>[k,...(mode==="titles"?[]:[...(groupsByTopic[k]||[]),searchTerms[k]||""])].some(s=>s.toLowerCase().includes(query));
       const visible=query?labels.filter(matches):labels.slice(0,expanded?labels.length:7);
       const matrix=el("matrix");
       matrix.innerHTML=visible.map((name,i)=>{
         const open=name===selected;
         const shares=years.map(row=>count(row,key,name)/row.n);
-        const cells=groups.map((g,j)=>{
-          const n=count(g,key,name), daily=j===years.length;
-          const help=(daily?period:g.year)+" · "+fmt(n)+" of "+fmt(g.n);
-          const shade=n ? (0.08+0.38*Math.sqrt(n/g.n)) : 0;
-          return '<span class="'+(daily?"live":"")+'" title="'+help+'" aria-label="'+help+'"><b style="background:rgba('+
-            (daily?"151,130,255":"24,176,168")+','+shade+')">'+pct(n,g.n)+'</b></span>';
+        const cells=groups.map(g=>{
+          const n=count(g,key,name);
+          const help=g.year+" · "+fmt(n)+" of "+fmt(g.n);
+          const shade=n?(0.08+0.38*Math.sqrt(n/g.n)):0;
+          return '<span title="'+help+'" aria-label="'+help+'"><b style="background:rgba(24,176,168,'+shade+')">'+pct(n,g.n)+'</b></span>';
         }).join("");
         return '<button class="matrix concept" aria-expanded="'+open+'" data-row="'+i+'"><span class="term">'+arrow+name+'</span>'+
           spark(shares)+cells+'</button>'+(open?detail(name):"");
       }).join("")||'<p class="sub">No rows match this search.</p>';
-      const daily=matrix.querySelector(".graph");
-      if(daily){
-        const label=matrix.querySelector(".dailyDetail span");
-        countChart(daily,arrivals.map(d=>count(d.new.all,key,selected)),(i,n)=>{
-          const d=arrivals[i];
-          label.textContent=date(d.date)+" · "+fmt(n)+" of "+jobsLabel(d.new.all.n,"new ");
-        });
-      }
       matrix.querySelectorAll("button").forEach(button=>button.onclick=()=>{
         const i=button.dataset.row;
         selected=selected===visible[i]?"":visible[i];
@@ -616,7 +715,7 @@ function drawAtlas(root, db) {
     const a=combine(prior.map(d=>d.new[level])), b=combine(arrivals.map(d=>d.new[level]));
     const header='<section class="box"><h2>What changed in new jobs?</h2>';
     if(prior.length!==length||arrivals.length!==length||Math.min(a.n,b.n)<20)
-      return header+'<p class="sub">We compare your dates with the preceding period of equal length. Both need daily coverage and at least 20 new jobs each.</p></section>';
+      return "";
     const block=key=>{
       const terms=[...new Set([...rank(a[key]),...rank(b[key])])].filter(k=>key==="titles"?k!=="Other titles":skillLabel(k));
       const change=k=>100*(count(b,key,k)/b.n-count(a,key,k)/a.n);
@@ -637,40 +736,60 @@ function drawAtlas(root, db) {
   function draw(){
     selection();
     for(const id of ["all","junior"])el(id).setAttribute("aria-pressed",id===level);
+    for(const id of ["roles","trends"])el(id).setAttribute("aria-pressed",id===view);
+    const trends=view==="trends";
+    el("headline").innerHTML=trends?'Data science <em>over time.</em>':'Data science, <em>by any name.</em>';
+    el("subtitle").textContent=trends?"Compare the titles and skills in open jobs across dates.":"Explore the job titles behind data science work and the skills employers ask for.";
+    el("sample").hidden=trends||!hasIntake;
+    el("pool").setAttribute("aria-pressed",!onlyNew);
+    el("fresh").setAttribute("aria-pressed",onlyNew);
     const target=el("results");
     if(!days.length){
-      target.innerHTML='<div class="box empty">No captures in this range. Select different dates.</div>';
+      target.innerHTML='<div class="box empty">No observations in this range. Select different dates.</div>';
+      return;
+    }
+    if(trends){
+      target.innerHTML='<section id="atsnapshots" class="box"></section><div id="atvolume"></div>'+comparison();
+      drawSnapshots();
+      drawVolume();
+      drawArchive();
       return;
     }
     const g=sample;
-    const top='<div id="atvolume"></div>'+scope();
     if(!g.n){
-      target.innerHTML=top+'<div class="box empty">'+(onlyNew&&!arrivals.length?"The initial capture has no first-seen count.":'No '+(onlyNew?"new ":"")+(level==="junior"?"junior ":"")+'jobs matched in this range.')+' Try a longer period or a broader selection.</div>';
-      drawVolume();
+      const message=onlyNew&&!arrivals.length?"The first observation is a baseline. New listings can only be counted from the next observation.":
+        'No '+(onlyNew?"new ":"")+(level==="junior"?"junior ":"")+'jobs matched during '+period+'.';
+      target.innerHTML='<div class="box empty">'+message+' Try a longer period or a broader selection.</div>';
       return;
     }
     const conventional=g.titles["Data Scientist"]||0;
     const named=rank(g.titles).filter(t=>t!=="Other titles");
     const duties=rank(g.areas);
     const allText="View all titles";
-    target.innerHTML=top+'<div class="box facts">'+fact(fmt(g.n),onlyNew?"New jobs in the selection":"Distinct jobs in the selection")+
-      fact(pct(g.n-conventional,g.n),"Use a title other than Data Scientist","primary")+fact(fmt(named.length),"Recognized title labels")+'</div>'+
+    const caption=sampleCaption();
+    target.innerHTML='<section class="box overview"><div class="facts">'+
+      fact(fmt(g.n),onlyNew?"New listings":"Distinct listings","primary")+
+      fact(pct(g.n-conventional,g.n),"With a title other than Data Scientist")+
+      fact(fmt(named.length),"Recognized job titles")+'</div>'+
+      '<p class="basis">'+scopeExplanation()+' <button class="link" id="atdaily">See daily counts →</button></p></section>'+
       (g.n<20?'<div class="notice">Small sample · '+jobsLabel(g.n)+'. Each listing can shift the percentages substantially.</div>':'')+
-      '<section class="box searchguide"><div class="row between"><div><h2>Other titles to search for</h2><p class="sub">Choose a responsibility to find titles beyond Data Scientist. Open a title for its skills.</p></div><select id="attask" aria-label="Find titles by responsibility"></select></div><div class="chips" id="atsuggestions"></div></section>'+
-
-      '<div class="box"><div class="row between maptitle"><div><h2>From responsibilities to job titles</h2><p class="sub" id="atmaphelp">Select a title to see new jobs, responsibilities and skills for this period.</p></div>'+
-      toggle("titles",allText)+'</div><div id="atmainmap"></div><p class="mapinfo" id="atmapinfo"></p><section id="atadditional" hidden></section><div id="attable"></div></div>'+
-
-      '<div class="lists"><div class="box"><h2>Skills employers ask for</h2><p class="sub">Share of matching jobs listing each skill as a qualification.</p>'+
+      '<section class="box mapbox"><div class="row between maptitle"><div><h2>From responsibilities to job titles</h2>'+caption+'</div>'+
+      toggle("titles",allText)+'</div><p class="sub" id="atmaphelp">A job can have several responsibilities. Select one to trace its connections or choose a title to see its skills.</p>'+
+      '<div id="atmainmap"></div><p class="mapinfo" id="atmapinfo"></p><section id="atadditional" hidden></section><div id="attable"></div></section>'+
+      '<section class="box searchguide"><div class="row between"><div><h2>Other titles to search for</h2><p class="sub">Find alternatives to Data Scientist for the work you do.</p></div><select id="attask" aria-label="Find titles by responsibility"></select></div><div class="chips" id="atsuggestions"></div></section>'+
+      '<div class="lists"><div class="box"><h2>Skills employers ask for</h2>'+caption+
       '<div class="legend"><span><i style="background:#6655dc"></i>Requested</span><span><i style="background:#c9c4fc"></i>Preferred only</span></div><div id="atskills"></div>'+
       (new Set([...rank(g.requested),...rank(g.preferred)].filter(skillLabel)).size>8?toggle("more","View all skills"):"")+
-      '</div><div class="box insights"><div class="inner"><h2>What the work involves</h2><p class="sub">Share of jobs with each responsibility. Activities overlap.</p><div style="height:8px"></div>'+
+      '</div><div class="box insights"><div class="inner"><h2>What the work involves</h2>'+caption+'<div style="height:8px"></div>'+
       duties.map(a=>highlight(activity[a][0],activity[a][1],pct(g.areas[a],g.n))).join("")+'</div><div class="highlights">Among jobs that involve “'+activity[duties[0]][0]+'”, <b>'+fmt(g.areas[duties[0]]-(g.links[duties[0]+"|Data Scientist"]||0))+' of '+fmt(g.areas[duties[0]])+'</b> use a title other than Data Scientist.</div></div></div>';
-    target.insertAdjacentHTML("beforeend",comparison());
-    drawVolume();
+    el("daily").onclick=()=>{
+      view="trends";
+      draw();
+      el("volume").querySelector("h2").focus({preventScroll:true});
+      el("volume").scrollIntoView({block:"start"});
+    };
     searchGuide(g);
     drawMaps(g);
-    drawArchive();
     el("table").onclick=e=>{
       const button=e.target.closest("button");
       if(button)showProfile(button.textContent,button);
@@ -680,13 +799,8 @@ function drawAtlas(root, db) {
     if(!el("more"))el("skills").innerHTML=skills(g);
   }
   for(const id of ["all","junior"])el(id).onclick=()=>{level=id;draw();};
-  el("results").addEventListener("click",event=>{
-    if(event.target.id==="atpool"||event.target.id==="atfresh"){
-      onlyNew=event.target.id==="atfresh";
-      draw();
-      el(onlyNew?"fresh":"pool").focus({preventScroll:true});
-    }
-  });
+  for(const id of ["pool","fresh"])el(id).onclick=()=>{onlyNew=id==="fresh";draw();};
+  for(const id of ["roles","trends"])el(id).onclick=()=>{view=id;draw();};
   el("csv").onclick=()=>{
     const rows=[["from","to","level","sample","measure","label","jobs","share_percent","common_boards"]];
     function append(start,end,kind,g){
@@ -702,7 +816,7 @@ function drawAtlas(root, db) {
       append(d.date,d.date,"open",d[level]);
       append(d.date,d.date,d.new?"new":"baseline",d.new?.[level]);
     }
-    if(days.length)append(from.value,to.value,onlyNew?"period_new":"period_open_plus_new",sample);
+    if(days.length&&view==="roles")append(from.value,to.value,onlyNew?"period_new":"period_open_plus_new",sample);
     download(rows,"data-science-"+level+"-"+from.value+"-"+to.value+".csv");
   }
   function download(rows,name){
@@ -712,5 +826,5 @@ function drawAtlas(root, db) {
     a.href=blob;a.download=name;a.click();
     setTimeout(()=>URL.revokeObjectURL(blob),1000);
   }
-  setRange(30);
+  setRange(calendarDays<=30?0:30);
 }

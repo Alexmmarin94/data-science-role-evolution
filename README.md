@@ -12,15 +12,13 @@
 uv run --locked --extra dashboard streamlit run app/streamlit_app.py
 ```
 
-- **New jobs by day** tracks first appearances on the same hiring boards. Expand **Daily counts & open jobs** to see how many jobs were open on each date.
-- Choose 7, 30 or 90 days, all time or exact dates. **Open at start + new** combines the first observation in the range and subsequent new listings. **New only** counts first appearances throughout the range. The first collection is a baseline.
-- Choose a responsibility under **Other titles to search for** to find alternatives to Data Scientist.
-- Trace eight activities to the ten most frequent recognized titles. Select **more titles** to open a second flow chart for other names with at least five jobs each. **View all titles** includes rare names.
-- Select a title in either chart or the full list for a brief role description, daily arrivals, responsibilities, requested skills and a LinkedIn title search. Close the profile to return to the same spot.
-- Follow requested skills, preferences and changes in job titles on common hiring boards. Share changes compare new jobs in consecutive periods of equal length when both have sufficient data.
-- In **Skills & titles over time**, compare topics, qualifications or job titles. Search for A/B testing to find **Experimentation**. Expand the row for method counts. Switch off **Include AI estimates** to see only direct mentions. [How topics are counted](ATLAS.md#topics-and-qualifications)
-- The dashed line separates the [USAJOBS federal archive](ATLAS.md#federal-reference-sample) through November 2026 from the daily employer sample starting December 26, 2026. Daily changes and junior breakdowns are only available for the latter.
-- Use **Junior** to see explicitly marked entry-level openings. Export daily statistics for the selected group as CSV.
+- **Roles & skills** shows one sample across the headline, chart and skill rankings. **All listings** counts jobs open at the start of the period plus new arrivals on later days. Choose **New only** for first appearances throughout the period. The initial capture establishes a baseline.
+- Choose exact dates, all tracked dates or a recent 7, 30 or 90 day window once available. The dashboard starts with up to 30 days. **Junior** limits the sample to explicitly marked entry-level openings.
+- Select a responsibility to trace its job titles. Select **more titles** for a second chart of additional titles with at least five jobs each. **View all titles** includes rare names.
+- Select a title to see its description, daily counts, responsibilities, requested skills and a LinkedIn search. Use **Other titles to search for** to find alternatives to Data Scientist for a specific activity.
+- **Trends** compares the share of open jobs with each title, skill, duty or topic on different dates. Search for A/B testing to find **Experimentation**. In Topics, switch off **Include AI estimates** to see only direct mentions. [How topics are counted](ATLAS.md#topics-and-qualifications)
+- **See daily counts** jumps to open jobs and first appearances side by side. Export daily statistics for the selected group as CSV. When two consecutive periods have enough new listings, Trends also compares their title and skill shares.
+- The [USAJOBS federal archive](ATLAS.md#federal-reference-sample) through November 2026 has its own section in Trends. The dates above apply to daily tracking from December 26, 2026 onward.
 
 The Atlas uses Greenhouse, Ashby and Lever, where descriptions are collected regardless of title. The [full collection report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history) also covers SmartRecruiters. Its title-selected descriptions are excluded from the Atlas. [Text signals](SEMANTICS.md) support classification.
 

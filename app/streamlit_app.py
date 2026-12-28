@@ -1,4 +1,4 @@
-"""Run with streamlit run app/streamlit_app.py. No credentials or raw ads needed."""
+"""Explore roles and daily trends with streamlit run app/streamlit_app.py."""
 
 import json
 from urllib.request import urlopen

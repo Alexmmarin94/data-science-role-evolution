@@ -7,23 +7,39 @@
         <path fill="#5445d9" d="M1 16Q10 16 10 23T22 36H11Q1 35 1 27Z"/>
       </svg>Role Atlas
     </div>
+    <nav class="views" aria-label="Dashboard view">
+      <button id="atroles" aria-pressed="true" aria-controls="atresults">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h3c4 0 4 12 8 12h3M3 16h3c4 0 4-12 8-12h3"/></svg>Roles &amp; skills
+      </button>
+      <button id="attrends" aria-pressed="false" aria-controls="atresults">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 14l5-6 4 3 6-7M12 4h5v5"/></svg>Trends
+      </button>
+    </nav>
     <div class="row stamp">
       <span class="region"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>United States</span>
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg><time id="atdate"></time></span>
+      <span>Updated <time id="atdate"></time></span>
       <button id="atcsv" class="export" title="Download daily aggregate counts" aria-label="Download daily aggregate counts as CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg><span>Export CSV</span></button>
     </div>
   </div></div>
   <div class="wrap">
-    <div class="row between intro">
-      <div><h1>Data science, <em>by any name.</em></h1>
-        <p>Follow new openings, discover titles to search for and see which skills employers ask for.</p></div>
-      <div class="switch" role="group" aria-label="Seniority"><button id="atall" aria-pressed="true">All levels</button><button id="atjunior" aria-pressed="false">Junior</button></div>
+    <div class="intro">
+      <h1 id="atheadline"></h1><p id="atsubtitle"></p>
     </div>
     <div id="atrange" class="row between range">
-      <div class="switch" role="group" aria-label="Period">
-        <button data-span="7">7 days</button><button data-span="30">30 days</button><button data-span="90">90 days</button><button data-span="0">All time</button>
+      <div class="row modes">
+        <div class="switch" id="atsample" role="group" aria-label="Which listings to include">
+          <button id="atpool" aria-pressed="true">All listings</button><button id="atfresh" aria-pressed="false">New only</button>
+        </div>
+        <div class="switch" role="group" aria-label="Seniority"><button id="atall" aria-pressed="true">All levels</button><button id="atjunior" aria-pressed="false">Junior</button></div>
       </div>
       <div class="row dateset">
+        <select id="atspan" aria-label="Date range">
+          <option value="0">All dates</option>
+          <option value="7">Last 7 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="-1" disabled>Custom dates</option>
+        </select>
         <label>From <input id="atfrom" type="date"></label>
         <label>To <input id="atto" type="date"></label>
       </div>
@@ -37,8 +53,8 @@
         <p>Building data pipelines and deploying models appear as additional activities only when a job already qualifies on analytical work. The main chart lists the ten most frequent recognized titles. The second chart groups additional titles with similar work and shows only titles with at least five jobs. Use “View all titles” for the full count.</p>
         <p>Each role profile opens with a general description. Its skill and responsibility percentages use jobs with that title in the selected sample. One job can list several activities and skills.</p>
         <p>New jobs are ads we first saw after the initial capture. We check previous posting IDs and exact copies on each board. A first observation can lag publication. Reposts with different IDs and wording can count again. An ad disappearing from the panel does not establish that the job was filled.</p>
-        <p>“Open at start + new” combines jobs on the first observation in the range with first appearances on later dates. We keep the original classification for each contribution. Returning listings and edits to older jobs do not count as new. “New only” includes first appearances throughout the range, including the start date when available.</p>
-        <p>Charts and headline counts use boards that responded on every date. A board can report zero openings. If a board misses a date, we recalculate the whole chart on the remaining boards. The daily table preserves the original counts across all reporting boards.</p>
+        <p>“All listings” combines jobs open on the first observation in the range with first appearances on later dates. We keep the original classification for each contribution. Returning listings and edits to older jobs do not count as new. “New only” includes first appearances throughout the range, including the start date when available.</p>
+        <p>The daily sample uses boards that responded on every date. A board can report zero openings. If a board misses a date, we recalculate the series on the remaining boards. In Trends, the coverage details below Daily counts show original totals whenever coverage differs.</p>
         <p>Junior includes explicit junior, entry-level, early-career, new graduate and level I titles, excluding internships and senior or managerial titles. Missing seniority is never assumed to mean junior.</p>
         <p>Skills used for selection can appear more often in this sample. The rules can miss relevant jobs or include related roles. Shifts in shares describe this panel and cannot establish that an employer renamed a role.</p>
       </details>

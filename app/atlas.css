@@ -14,9 +14,9 @@
 #atlas .stamp svg{width:17px}
 #atlas .export{border:1px solid #d6dae5;background:white;border-radius:9px;min-height:36px;padding:7px 12px;display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-weight:550;font-size:13px}
 #atlas .export:hover,#atlas summary:hover{color:var(--accent);border-color:#b7afe9}
-#atlas .intro{padding:42px 0 27px;align-items:flex-end}
+#atlas .intro{padding:30px 0 24px}
 #atlas h1,#atlas h2,#atlas p{color:inherit;margin:0;padding:0;font:inherit;line-height:inherit;letter-spacing:inherit}
-#atlas h1{font-size:clamp(34px,4.35vw,62px);line-height:1.04;font-weight:650;letter-spacing:-.057em}
+#atlas h1{font-size:clamp(34px,4.1vw,56px);line-height:1.04;font-weight:650;letter-spacing:-.057em}
 #atlas h1 em{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:var(--accent);letter-spacing:-.053em}
 #atlas .intro p{margin-top:13px;font-size:17px;color:var(--muted);max-width:760px;line-height:1.45}
 #atlas .switch{display:inline-flex;background:#e9ebf2;border-radius:11px;padding:4px;flex-shrink:0;gap:3px}
@@ -98,8 +98,6 @@
 #atlas .foot a:hover{text-decoration:underline}
 #atlas .smallcaps{font-size:11px;font-weight:650;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
 #atlas .trend{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px}
-#atlas .series{display:grid;grid-template-columns:1fr 28% 70px 78px;align-items:center;gap:10px;border-bottom:1px solid var(--line);font-size:14px;min-height:44px}
-#atlas .series svg{height:30px;width:100%}
 #atlas .delta{text-align:right;font-size:13px;color:#006e5b}
 #atlas .neg{color:#aa442a}
 #atlas .empty{color:var(--muted)}
@@ -107,12 +105,6 @@
 #atlas .sources a,#atlas .sources button{font-size:13px;color:var(--accent);text-decoration:none;font-weight:550}
 #atlas .sources a:hover{text-decoration:underline}
 #atlas .volume{padding-bottom:17px}
-#atlas .steady{font-size:14px;color:var(--muted);padding-block:16px}
-#atlas .steady b{color:var(--ink)}
-#atlas .history{display:grid;grid-template-columns:23% 1fr;gap:25px;align-items:center;margin:26px 0 34px}
-#atlas .reading{font-size:14px;color:var(--muted);min-height:130px}
-#atlas .reading strong{display:inline-block;font-size:36px;font-weight:620;letter-spacing:-.05em;color:var(--accent);margin:2px 3px 0 0}
-#atlas #atchange{font-size:16px;font-weight:600;letter-spacing:-.02em}
 #atlas .gain{color:#006e5b}
 #atlas .graph{height:128px;margin:0 12px 0 50px;position:relative;color:var(--accent);cursor:crosshair;touch-action:pan-y;user-select:none}
 #atlas .graph:focus-visible{outline:2px solid #7361ea;outline-offset:8px}
@@ -125,7 +117,7 @@
 #atlas .graph i{background:var(--accent);border-radius:50%;height:7px;width:7px;transform:translate(-50%,-50%)}
 #atlas .cursor{height:100%;border-left:1px dashed #aea6ef}
 #atlas .cursor i{height:13px;width:13px;border:2px solid white;box-shadow:0 0 0 4px #5445d926}
-#atlas .counts{color:var(--muted);margin:18px 0 0;padding:13px 0 0}
+#atlas .counts{color:var(--ink)}
 #atlas .counts summary{font-size:14px;color:var(--accent)}
 #atlas .counts p{font-size:13px}
 #atlas .scroll{overflow:auto;max-height:300px;margin-top:8px}
@@ -133,11 +125,11 @@
 #atlas .counts th,#atlas .counts td{padding:9px 10px;text-align:right;font-weight:500;border-bottom:1px solid var(--line)}
 #atlas .counts th:first-child{text-align:left;padding-left:0}
 #atlas .counts thead th{position:sticky;top:0;background:#fff;color:var(--muted);font-size:12px;line-height:1.35}
-#atlas .counts td:first-of-type{font-weight:650;color:var(--accent)}
+#atlas .counts td:last-of-type{font-weight:650;color:var(--accent)}
 @media(max-width:1050px){
   #atlas .wrap{width:94%}#atlas .fact{gap:10px;padding:0 16px}#atlas .fact b{font-size:30px}
   #atlas .charthead,#atlas .flow{grid-template-columns:29% 1fr 34%}#atlas .node{font-size:13px}
-  #atlas .box:not(.facts,.insights){padding:23px}
+  #atlas .box:not(.overview,.insights){padding:23px}
 }
 @media(max-width:840px){
   #atlas .intro{flex-direction:column;align-items:start;padding:25px 0 18px}
@@ -158,7 +150,7 @@
   #atlas .fact b{font-size:clamp(22px,6.1vw,30px);letter-spacing:-1px}
   #atlas .fact small{font-size:12px}
   #atlas .box{margin-bottom:14px;border-radius:14px}
-  #atlas .box:not(.facts,.insights),#atlas .insights .inner,#atlas .highlights{padding:18px 16px}
+  #atlas .box:not(.overview,.insights),#atlas .insights .inner,#atlas .highlights{padding:18px 16px}
   #atlas h2{font-size:20px}#atlas .sub{font-size:13px}
   #atlas .charthead,#atlas .flow{grid-template-columns:34% minmax(0,1fr) 37%}
   #atlas .charthead{font-size:10px;letter-spacing:.04em}
@@ -177,12 +169,6 @@
   #atlas .tr{grid-template-columns:1fr 44px 53px;font-size:13px;gap:6px}
   #atlas .tr>:nth-child(2){display:none}
   #atlas .foot>.row{flex-wrap:wrap}
-  #atlas .series{grid-template-columns:1fr 15% 50px 62px;gap:6px;font-size:12px}
-  #atlas .history{display:block;margin:18px 0 46px}
-  #atlas .reading{min-height:75px;font-size:12px}
-  #atlas .reading strong{font-size:28px;line-height:1.3}
-  #atlas #atchange{display:inline-block;font-size:13px;margin:0 4px 0 8px}
-  #atlas #atsince{display:block}
   #atlas .graph{margin:19px 6px 0 42px;height:110px}
   #atlas .gridline span{right:calc(100% + 10px)}
   #atlas .dates,#atlas .gridline span{font-size:11px}
@@ -191,23 +177,19 @@
   #atlas .counts thead th{font-size:11px}
   #atlas .counts tbody th{white-space:nowrap}
 }
-#atlas .archivehead,#atlas .controls,#atlas .origins{flex-wrap:wrap}
+#atlas .archivehead,#atlas .controls{flex-wrap:wrap}
 #atlas .controls{margin:17px 0 22px;gap:12px 24px}
 #atlas .controls p{margin:0;max-width:640px;flex:1 1 36%}
 #atlas #atinference{font-size:14px;font-weight:550;cursor:pointer}
 #atlas #atai{accent-color:var(--accent);height:16px;width:16px;vertical-align:-3px;margin:0 4px 0 0;cursor:pointer}
 #atlas #atsearch{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #d5daea;border-radius:9px;padding:8px 12px;width:185px;max-width:100%}
 #atlas #atsearch:focus{outline:2px solid var(--accent)}
-#atlas .origins{display:flex;justify-content:space-between;margin-bottom:8px;gap:4px 16px;font-size:14px;font-weight:600;color:#116e71}
-#atlas .origins .dot{margin-right:7px}
-#atlas .origins span+span{color:var(--accent)}
-#atlas .matrix{display:grid;grid-template-columns:20% 19% repeat(5,minmax(0,1fr)) 13%;align-items:center;text-align:center;width:100%;font-size:14px}
+#atlas .matrix{display:grid;grid-template-columns:23% 22% repeat(5,minmax(0,1fr));align-items:center;text-align:center;width:100%;font-size:14px}
 #atlas .matrix>:first-child{text-align:left}
 #atlas .years{font-weight:650;color:#385269;font-size:13px;border-top:1px solid var(--line)}
 #atlas .years>span{padding:10px 0 8px}
 #atlas .years span:first-child,#atlas .years span:nth-child(2){font-weight:500;color:var(--muted)}
 #atlas .years small{display:block;color:var(--muted);font-size:12px;font-weight:400}
-#atlas .matrix .live{border-left:2px dashed #9c91ed;margin-left:12px;padding-left:12px;color:#4f3bc3}
 #atlas .concept{border-top:1px solid #edf0f5;font-weight:550}
 #atlas .concept:hover,#atlas .concept[aria-expanded=true]{background:#fafaff;color:var(--accent)}
 #atlas .concept>span{padding:8px 3px}
@@ -217,7 +199,6 @@
 #atlas .spark{width:90%;height:38px;justify-self:center}
 #atlas .nomatches{font-weight:400;color:var(--muted);font-size:12px}
 #atlas .matrix b{display:block;padding:9px 0;border-radius:6px;font-weight:560}
-#atlas .matrix .live b{font-weight:650}
 #atlas .evidence{padding:13px 10px 14px;border-radius:10px;background:#f6f7fc;color:#424d66;font-size:14px;margin:0 0 10px}
 #atlas .evidence p{padding:0 5px 9px}
 #atlas .breakdown .matrix{padding:2px 0;font-size:13px}
@@ -228,20 +209,19 @@
 #atlas .archive .caveat{margin-top:16px}
 @media(max-width:900px){
   #atlas .controls p{flex-basis:100%}
-  #atlas .matrix{font-size:13px;grid-template-columns:22% 17% repeat(5,minmax(0,1fr)) 12%}
-  #atlas .matrix .live{margin-left:5px;padding-left:5px}
+  #atlas .matrix{font-size:13px;grid-template-columns:23% 18% repeat(5,minmax(0,1fr))}
   #atlas .concept>span{padding:8px 2px}
 }
 @media(max-width:730px){
   #atlas .archive .switch{width:100%}
   #atlas .archive .switch button{flex:auto;font-size:13px;padding:7px 3px}
   #atlas .controls{gap:10px 5px;margin:14px 0}
-  #atlas #atinference,#atlas #atsearch,#atlas .origins{font-size:12px}
+  #atlas #atinference,#atlas #atsearch{font-size:12px}
   #atlas #atsearch{width:42%;padding:7px 8px}
-  #atlas .matrix{grid-template-columns:repeat(5,minmax(0,1fr)) 19%;font-size:12px}
+  #atlas .matrix{grid-template-columns:repeat(5,minmax(0,1fr));font-size:12px}
   #atlas .years>span:nth-child(-n+2){display:none}
   #atlas .years small{font-size:10px}
-  #atlas .matrix .term{grid-column:span 4;font-size:14px}
+  #atlas .matrix .term{grid-column:span 3;font-size:14px}
   #atlas .spark,#atlas .nomatches{grid-column:span 2}
   #atlas .spark{height:30px}
   #atlas .concept>span{padding:4px 1px}
@@ -255,14 +235,11 @@
 }
 @media(max-width:380px){
   #atlas .matrix,#atlas .archive .switch button,#atlas .breakdown .matrix,#atlas .nomatches{font-size:11px}
-  #atlas .matrix .live{margin-left:2px;padding-left:2px}
   #atlas .years small{font-size:9px}
   #atlas #atsearch{width:100%}
 }
 #atlas .dailyDetail{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;border-top:1px solid var(--line);margin:8px 4px 0;padding-top:10px;justify-content:space-between;align-items:center;color:var(--accent)}
-#atlas .dailyDetail svg{width:24%;height:34px}
 @media(max-width:730px){
-  #atlas .dailyDetail svg{width:100%}
   #atlas .dailyDetail b:first-child{width:100%}
 }
 @media(max-width:420px){
@@ -328,16 +305,10 @@
 #atlas .range{margin-bottom:20px;gap:12px;flex-wrap:wrap}
 #atlas .range .switch{background:#e8ebf3}
 #atlas .dateset label{font-size:13px;font-weight:550;color:var(--muted)}
-#atlas .dateset input,#atlas .searchguide select{font:inherit;color:var(--ink);border:1px solid #d5daea;border-radius:9px;padding:8px 10px;background:white;max-width:100%;cursor:pointer;color-scheme:light}
+#atlas .dateset input,#atlas .dateset select,#atlas #atfindterm,#atlas .searchguide select{font:inherit;color:var(--ink);border:1px solid #d5daea;border-radius:9px;padding:8px 10px;background:white;max-width:100%;cursor:pointer;color-scheme:light}
 #atlas .dateset input{margin-left:6px;min-height:39px}
 #atlas .dateset input:focus-visible,#atlas .searchguide select:focus-visible{outline:2px solid var(--accent)}
-#atlas .periodtotal{background:#eeecff;color:var(--accent);font-weight:600;white-space:nowrap;font-size:14px;padding:6px 12px;border-radius:24px}
-#atlas .volume>.row,#atlas .searchguide>.row,#atlas .scopebar{flex-wrap:wrap}
-#atlas .onepoint{font-size:14px;color:var(--muted);background:#f7f8fb;padding:18px;border-radius:12px}
-#atlas .volume #atchange{font-size:13px;overflow-wrap:anywhere}
-#atlas .scopebar{margin:29px 0 16px}
-#atlas .scopebar .sub{margin-top:4px}
-#atlas .scopebar .smallcaps{color:var(--accent)}
+#atlas .volume>.row,#atlas .searchguide>.row{flex-wrap:wrap}
 #atlas .searchguide select{font-size:14px}
 #atlas .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 #atlas .chips button,#atlas .chips span{background:#f1f0ff;color:#4638bf;border:1px solid #e3e0fa;display:inline-flex;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 12px;text-align:left;line-height:1.35;font-weight:550}
@@ -353,22 +324,125 @@
 #atlas .jobsearch:hover{text-decoration:underline}
 #atlas .shift{display:grid;grid-template-columns:1fr auto 70px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
 #atlas .shift b{text-align:right}
-#atlas .scopebar .switch,#atlas .range .switch{flex-shrink:0}
-#atlas .evidence .graph{height:94px;margin:12px 12px 44px 40px}
 #atlas .graph svg{top:0;left:0}
 @media(max-width:760px){
-  #atlas .range,#atlas .range>.switch,#atlas .scopebar>.switch,#atlas .dateset{width:100%}
-  #atlas .range .switch button,#atlas .scopebar .switch button{flex:1 1 auto;padding:7px 4px;font-size:13px}
+  #atlas .range,#atlas .dateset{width:100%}
+  #atlas .range .switch button{flex:1 1 auto;padding:7px 4px;font-size:13px}
   #atlas .dateset label{display:flex;flex:1;align-items:center;min-width:0;gap:5px}
   #atlas .dateset input{width:100%;min-width:0;margin:0;padding:6px 5px}
   #atlas .chips{gap:6px;margin-top:12px}
   #atlas .chips button{font-size:13px;padding:7px 9px}
   #atlas .shift{font-size:12px;gap:6px;grid-template-columns:1fr auto 50px}
-  #atlas .scopebar{margin-top:24px}
   #atlas .searchguide select{width:100%}
-  #atlas .periodtotal{font-size:12px;padding:5px 8px}
 }
 @media(max-width:420px){
   #atlas .dateset label{flex-direction:column;align-items:stretch}
   #atlas .range{gap:8px}
+}
+
+/* The first view is one listing sample. The second compares snapshots. */
+#atlas [hidden]{display:none!important}
+#atlas .views{display:flex;align-self:stretch;gap:24px;margin:0 auto 0 32px}
+#atlas .views button{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;font-size:15px;font-weight:580;color:var(--muted)}
+#atlas .views button[aria-pressed=true],#atlas .views button:hover{color:var(--accent)}
+#atlas .views button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--accent);border-radius:4px 4px 0 0}
+#atlas .views svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#atlas .stamp time{margin-left:-3px}
+#atlas .dateset select,#atlas #atfindterm{font-size:14px;min-height:39px}
+#atlas .dateset select{font-weight:550}
+#atlas .range .switch button{padding-inline:13px}
+#atlas .overview{padding:0;overflow:hidden}
+#atlas .basis{background:#fafaff;border-top:1px solid #e8e8f7;text-align:center;padding:11px 20px;font-size:14px;color:#4f5b75}
+#atlas .basis .link{font-size:inherit;margin-inline-start:4px}
+#atlas #atvolume{scroll-margin-top:16px}
+#atlas .sample-caption{background:#f3f2ff;color:#4d42b7;border-radius:7px;display:inline-block;font-size:13px;line-height:1.45;padding:5px 10px;margin:10px 0 4px;font-weight:520}
+#atlas .sample-caption .dot{display:inline-block;width:7px;height:7px;margin:0 6px 1px 0}
+#atlas .maptitle{align-items:flex-start}
+#atlas #attitles{margin-top:5px}
+#atlas .charthead{margin-top:21px}
+#atlas .mixhead,#atlas .mixcontrols{flex-wrap:wrap}
+#atlas .mixhead .switch button{font-size:14px;padding:7px 12px}
+#atlas .mixcontrols{margin:14px 0 12px;font-size:14px;color:var(--muted)}
+#atlas #atfindterm{width:230px}
+#atlas #atestimates{display:block;color:var(--ink);cursor:pointer;margin-top:8px}
+#atlas #atestimates input{accent-color:var(--accent)}
+#atlas .mixrow{display:grid;grid-template-columns: minmax(0,1.5fr) repeat(var(--columns),minmax(0,1fr));align-items:center;width:100%;padding:8px 0;gap:12px;border-top:1px solid var(--line);font-size:14px;font-weight:550;line-height:1.35;text-align:center}
+#atlas .mixrow span:first-child{display:flex;align-items:center;gap:5px;text-align:left;overflow-wrap:anywhere}
+#atlas .mixrow svg{width:15px;flex:none;color:var(--muted)}
+#atlas .mixrow[aria-expanded=true] svg{transform:rotate(180deg)}
+#atlas .mixlabels{color:var(--muted);font-size:13px;padding-block:12px}
+#atlas .mixrow small{display:block;font-size:12px;color:#55617b;font-weight:420;margin-top:1px}
+#atlas .mixcell{border-radius:7px;padding:7px 2px;color:#3f3699;font-weight:630;overflow-wrap:anywhere}
+#atlas button.mixrow:hover,#atlas button.mixrow[aria-expanded=true]{background:#fafaff;color:var(--accent)}
+#atlas .mixdetail{font-size:14px;padding:14px 18px;background:#f8f8ff;border-radius:10px;color:#455474}
+#atlas .mixdetail p+p,#atlas .mixdetail #attermhistory{margin-top:7px}
+#atlas .minidays{display:flex;flex-wrap:wrap;gap:6px 16px}
+#atlas .mixdetail .graph,#atlas .volume .graph{height:104px;margin:18px 10px 44px 38px}
+#atlas #atmoreterms{margin-top:11px}
+#atlas .breakline{display:flex;align-items:center;gap:15px;margin:32px 0 20px;font-size:13px;font-weight:600;color:#166865}
+#atlas .breakline:before,#atlas .breakline:after{content:"";flex:1;border-top:1px dashed #91b9b9}
+#atlas .counts h2{color:var(--ink)}
+#atlas .counts .sub{font-size:14px}
+#atlas .counts table{margin-top:2px}
+#atlas .profile-trend .counts table{font-size:12px;background:transparent}
+#atlas .profile-trend .counts thead th{background:#f7f7ff;font-size:11px}
+#atlas .profile-trend .counts th,#atlas .profile-trend .counts td{padding:9px 3px;white-space:normal}
+#atlas .profile-trend .counts .scroll{max-height:180px}
+#atlas .profile-trend .profile-note{font-size:12px}
+#atlas .profile-label{color:var(--muted);margin-top:6px}
+#atlas .coverage{margin-top:16px}
+@media(max-width:1050px){
+  #atlas .views{gap:16px;margin-left:10px}
+  #atlas .stamp{gap:12px}
+  #atlas .stamp .region{display:none}
+}
+@media(max-width:900px){
+  #atlas .mixhead{align-items:flex-start}
+  #atlas .mixrow{gap:7px;font-size:13px}
+  #atlas .range .switch button{padding-inline:8px}
+  #atlas .dateset{gap:8px}
+  #atlas .dateset select{padding-inline:4px}
+}
+@media(max-width:790px){
+  #atlas .top{height:auto;flex-wrap:wrap;gap:0;padding-top:10px}
+  #atlas .views{order:3;flex:0 0 100%;gap:24px;margin:4px 0 0}
+  #atlas .views button{height:43px;font-size:14px}
+  #atlas .stamp .export span{display:none}
+  #atlas .stamp{font-size:12px}
+  #atlas .intro{padding:20px 0 17px}
+  #atlas .range .modes{width:100%;justify-content:space-between;gap:6px}
+  #atlas .modes .switch{flex:1;gap:1px}
+  #atlas .range .switch button{padding:7px 4px;flex:1 1 auto}
+  #atlas .dateset{width:100%;justify-content:space-between}
+  #atlas .mixcontrols{gap:8px}
+  #atlas .mixhead .switch{width:100%}
+  #atlas .mixhead .switch button{font-size:13px;flex:1 1 auto;padding:7px 3px}
+  #atlas .basis{font-size:13px;text-align:left;padding:10px 14px}
+  #atlas .mixrow{grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:5px 4px}
+  #atlas .mixrow span:first-child{grid-column:1/-1;font-size:14px}
+  #atlas .mixlabels{font-size:12px}
+  #atlas .mixlabels span:first-child{display:none}
+  #atlas .mixrow small{font-size:11px}
+  #atlas .mixdetail{font-size:13px;padding:12px}
+  #atlas .mixdetail .graph,#atlas .volume .graph{margin:22px 10px 37px 32px}
+  #atlas .sample-caption{font-size:12px}
+  #atlas #atfindterm{width:100%}
+  #atlas .counts .sub{font-size:13px}
+}
+@media(max-width:560px){
+  #atlas .dateset label{flex-direction:column;align-items:stretch}
+  #atlas .dateset{align-items:end;gap:5px}
+  #atlas .dateset select{font-size:12px;max-width:31%}
+  #atlas .dateset input{font-size:12px;padding:6px 3px}
+  #atlas .sample-caption .dot{display:none}
+}
+@media(max-width:375px){
+  #atlas .range .switch button{font-size:12px;padding:6px 2px}
+  #atlas .mixhead .switch button{font-size:12px}
+  #atlas .mixrow small{font-size:10px}
+  #atlas .dateset{flex-wrap:wrap}
+  #atlas .dateset select{max-width:100%;width:100%}
+  #atlas .dateset label{flex-direction:row;align-items:center}
+  #atlas .stamp{font-size:11px;gap:6px}
+  #atlas .brand{font-size:17px}
 }
