@@ -340,10 +340,10 @@
   #atlas .range{gap:8px}
 }
 
-/* The first view is one listing sample. The second compares snapshots. */
+/* Period listings, annual federal data and daily snapshots have separate views. */
 #atlas [hidden]{display:none!important}
 #atlas .views{display:flex;align-self:stretch;gap:24px;margin:0 auto 0 32px}
-#atlas .views button{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;font-size:15px;font-weight:580;color:var(--muted)}
+#atlas .views button{display:inline-flex;align-items:center;justify-content:center;gap:7px;position:relative;font-size:15px;font-weight:580;color:var(--muted);white-space:nowrap}
 #atlas .views button[aria-pressed=true],#atlas .views button:hover{color:var(--accent)}
 #atlas .views button[aria-pressed=true]:after{content:"";position:absolute;inset:auto 0 0;height:3px;background:var(--accent);border-radius:4px 4px 0 0}
 #atlas .views svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -379,8 +379,6 @@
 #atlas .minidays{display:flex;flex-wrap:wrap;gap:6px 16px}
 #atlas .mixdetail .graph,#atlas .volume .graph{height:104px;margin:18px 10px 44px 38px}
 #atlas #atmoreterms{margin-top:11px}
-#atlas .breakline{display:flex;align-items:center;gap:15px;margin:32px 0 20px;font-size:13px;font-weight:600;color:#166865}
-#atlas .breakline:before,#atlas .breakline:after{content:"";flex:1;border-top:1px dashed #91b9b9}
 #atlas .counts h2{color:var(--ink)}
 #atlas .counts .sub{font-size:14px}
 #atlas .counts table{margin-top:2px}
@@ -391,10 +389,15 @@
 #atlas .profile-trend .profile-note{font-size:12px}
 #atlas .profile-label{color:var(--muted);margin-top:6px}
 #atlas .coverage{margin-top:16px}
-@media(max-width:1050px){
+@media(max-width:1180px){
   #atlas .views{gap:16px;margin-left:10px}
   #atlas .stamp{gap:12px}
   #atlas .stamp .region{display:none}
+}
+@media(max-width:970px){
+  #atlas .stamp .export span{display:none}
+  #atlas .views{gap:14px;margin-left:2px}
+  #atlas .views button{font-size:14px}
 }
 @media(max-width:900px){
   #atlas .mixhead{align-items:flex-start}
@@ -407,7 +410,6 @@
   #atlas .top{height:auto;flex-wrap:wrap;gap:0;padding-top:10px}
   #atlas .views{order:3;flex:0 0 100%;gap:24px;margin:4px 0 0}
   #atlas .views button{height:43px;font-size:14px}
-  #atlas .stamp .export span{display:none}
   #atlas .stamp{font-size:12px}
   #atlas .intro{padding:20px 0 17px}
   #atlas .range .modes{width:100%;justify-content:space-between;gap:6px}
@@ -430,13 +432,20 @@
   #atlas .counts .sub{font-size:13px}
 }
 @media(max-width:560px){
+  #atlas .views{justify-content:space-between;gap:6px}
+  #atlas .views button{gap:4px;font-size:13px}
+  #atlas .views svg{width:15px}
   #atlas .dateset label{flex-direction:column;align-items:stretch}
   #atlas .dateset{align-items:end;gap:5px}
   #atlas .dateset select{font-size:12px;max-width:31%}
   #atlas .dateset input{font-size:12px;padding:6px 3px}
   #atlas .sample-caption .dot{display:none}
 }
+@media(max-width:400px){
+  #atlas .views svg{display:none}
+}
 @media(max-width:375px){
+  #atlas .views button{font-size:12px}
   #atlas .range .switch button{font-size:12px;padding:6px 2px}
   #atlas .mixhead .switch button{font-size:12px}
   #atlas .mixrow small{font-size:10px}

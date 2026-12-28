@@ -1,4 +1,4 @@
-"""Explore roles and daily trends with streamlit run app/streamlit_app.py."""
+"""Explore roles, yearly trends and daily trends with streamlit run app/streamlit_app.py."""
 
 import json
 from urllib.request import urlopen
@@ -26,7 +26,7 @@ atlas = st.components.v2.component(
     js=js
     + """
     export default function({parentElement, data}) {
-        drawAtlas(parentElement.querySelector("#atlas"), data);
+        drawAtlas(parentElement.querySelector("#atlas"), data, data.initialView);
     }
     """,
 )
@@ -43,7 +43,14 @@ def report():
             + data["days"][-1]["date"]
             + "."
         )
-    atlas(data={**dashboard_data(data), "roleDescriptions": descriptions}, key="atlas")
+    atlas(
+        data={
+            **dashboard_data(data),
+            "roleDescriptions": descriptions,
+            "initialView": st.query_params.get("view", "roles"),
+        },
+        key="atlas",
+    )
 
 
 st.html("""<style>

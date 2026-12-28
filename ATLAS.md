@@ -34,9 +34,9 @@ The profile leads with listings under that title in the selected sample. A daily
 
 Requested skills combine explicit requirements with other qualifications, including alternatives. Preferred-only skills are shown separately. Work-only and incidental mentions contribute nothing to requested skill counts. The selection criteria favor measurable analytical tools and can affect their apparent prevalence. The vocabulary and English-language heuristics can omit jobs or include adjacent work. The classifier is exploratory and has no independent whole-ad accuracy estimate.
 
-In **Trends**, the first table compares open listings on the same employer boards across dates. Each cell gives a count and its share of open jobs on that date. The table shows up to five dates spread across the observations, or three on small screens. Expand a row to inspect every observation. An interactive line appears for at least seven observations with more than one match across them. A listing open on multiple days can appear in each daily snapshot. For a count of distinct listings over a period, use **Roles & skills**.
+In **Daily trends**, the first table compares open listings on the same employer boards across dates. Each cell gives a count and its share of open jobs on that date. The table shows up to five dates spread across the observations, or three on small screens. Expand a row to inspect every observation. An interactive line appears for at least seven observations with more than one match across them. A listing open on multiple days can appear in each daily snapshot. For a count of distinct listings over a period, use **Roles & skills**.
 
-The separate federal section uses green lines for annual shares with a zero baseline and a separate maximum per row. Expand a row to see the counts, including methods within a topic. Changing the daily date range leaves the federal sample fixed.
+**Yearly trends** uses green lines for annual shares with a zero baseline and a separate maximum per row. Expand a row to see the counts, including methods within a topic. Changing the daily date range leaves the federal sample fixed.
 
 Atlas v3 applies the same reporting rules **after** admission to the federal and daily samples. The initial observation and all five federal years were reprocessed. Changing a topic or turning off **Include AI estimates** leaves the selected jobs, title counts and denominators unchanged.
 
@@ -83,7 +83,7 @@ The **What changed in new jobs?** section uses new jobs only. It shows the large
 
 ### Federal reference sample
 
-The annual columns in **Federal job postings** use two public US Office of Personnel Management APIs, [Historic job announcements](https://developer.usajobs.gov/api-reference/get-api-historicjoa) and [Announcement text](https://developer.usajobs.gov/api-reference/get-api-announcementtext). The sample covers announcements opened from January 2022 through November 2026 in series 1515 (Operations Research), 1530 (Statistics) and 1560 (Data Science). The last year covers eleven months.
+The annual columns in [**Yearly trends**](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/?view=yearly) use two public US Office of Personnel Management APIs, [Historic job announcements](https://developer.usajobs.gov/api-reference/get-api-historicjoa) and [Announcement text](https://developer.usajobs.gov/api-reference/get-api-announcementtext). The sample covers announcements opened from January 2022 through November 2026 in series 1515 (Operations Research), 1530 (Statistics) and 1560 (Data Science). The last year covers eleven months.
 
 1. Retrieve every page for each occupational series and opening year. Match metadata with text by USAJOBS control number. Count announcements listed under multiple series once.
 2. Keep ads with at least one US location. Within each year, collapse duplicate combinations of agency, US locations, normalized title text and description. An announcement may cover multiple vacancies.
@@ -92,7 +92,7 @@ The annual columns in **Federal job postings** use two public US Office of Perso
 
 The fixed archive contains 9,635 unique US descriptions, of which 1,343 passed the work and skill checks. Only one description matched the A/B vocabulary before selection. That announcement did not pass the corroborating skill check. The zeros in this row are specific to the selected federal sample. The broader Experimentation row also captures other named methods.
 
-This archive covers a selected group of federal occupations. Hiring policies, standardized education requirements and agency mix can influence the results. The daily sample begins on December 26, 2026 and covers open listings across a different set of employers. The dashed line separates these populations. The dashboard never calculates changes across that boundary or uses these annual observations to reconstruct daily volumes. The archive is shown for all levels only, with its own CSV.
+This archive covers a selected group of federal occupations. Hiring policies, standardized education requirements and agency mix can influence the results. The daily sample begins on December 26, 2026 and covers open listings across a different set of employers. Each sample has its own tab. Date and seniority filters apply only to the daily sample. The dashboard never calculates changes across that boundary or uses these annual observations to reconstruct daily volumes. In Yearly trends, **Export CSV** downloads the annual figures for all levels.
 
 To reproduce the fixed reference sample with the semantic dependencies installed, run `python -m observatory.federal`. The command caches pages privately in `data/retrospective/federal/` and writes the validated counts to `app/federal.json`. New API responses may contain revisions to historical announcements. Daily collection and the Streamlit app use the bundled counts without contacting USAJOBS.
 

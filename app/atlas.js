@@ -1,4 +1,4 @@
-function drawAtlas(root, db) {
+function drawAtlas(root, db, initialView=new URLSearchParams(location.search).get("view")) {
   const el = key => root.querySelector("#at"+key);
   const latest = db.days.at(-1), first = db.days[0];
   const fmt = n => n.toLocaleString("en-US");
@@ -17,7 +17,7 @@ function drawAtlas(root, db) {
   let level="all", showTitles=false, showSkills=false;
   el("date").textContent=date(latest.date);
   el("method").textContent="We reviewed "+fmt(latest.text)+" US job descriptions on "+fmt(latest.active)+" hiring boards. Greenhouse, Ashby and Lever provide text without a title filter. SmartRecruiters is excluded because its text was collected for selected titles only. Technology employers are overrepresented.";
-  el("foot").textContent=fmt(latest.text)+" US descriptions · "+fmt(latest.active)+" of "+fmt(db.panel)+" boards with descriptions · "+(db.days.length===1 ? "First observation" : db.days.length+" daily observations");
+  const dailyFoot=fmt(latest.text)+" US descriptions · "+fmt(latest.active)+" of "+fmt(db.panel)+" boards with descriptions · "+(db.days.length===1 ? "First observation" : db.days.length+" daily observations");
   const fact = (n,label,cls="") => '<div class="fact '+cls+'"><b>'+n+'</b><small>'+label+'</small></div>';
   const highlight = (label,color,v) => '<div class="hlrow">'+dot(color)+label+'<span class="value">'+v+'</span></div>';
   const toggle = (id,label) => '<button class="link" id="at'+id+'" aria-expanded="false">'+label+arrow+'</button>';
@@ -36,7 +36,9 @@ function drawAtlas(root, db) {
   const shift = (stamp,n)=>new Date(Date.parse(stamp)+n*86400000).toISOString().slice(0,10);
   const fields=["titles","areas","links","requested","preferred","mentions","inferred","titleSkills"];
   const hasIntake = Object.hasOwn(first,"new");
-  let view="roles", mix="titles";
+  const views=["roles","yearly","trends"];
+  el("yearly").hidden=!db.federal;
+  let view=db.federal&&initialView==="yearly"?"yearly":"roles", mix="titles";
   let days, arrivals, sample, period, onlyNew=false, preset=30, focusArea="";
   const from=el("from"), to=el("to");
   for(const field of [from,to]){
@@ -590,22 +592,24 @@ function drawAtlas(root, db) {
   };
 
   function drawArchive(){
-    if(!db.federal||level!=="all")return;
-    const target=document.createElement("section");
-    target.className="box archive";
-    el("results").insertAdjacentHTML("beforeend",'<div class="breakline">Separate historical sample · USAJOBS</div>');
-    el("results").append(target);
+    const target=el("yearpanel");
     const years=db.federal.years, groups=years;
+    const total=fmt(sum(years.map(row=>row.n)));
+    el("headline").innerHTML='Skills &amp; titles <em>over time.</em>';
+    el("subtitle").textContent="Explore "+total+" US federal job postings from January 2022 through November 2026.";
+    el("foot").textContent=total+" matching postings · "+fmt(sum(years.map(row=>row.unique)))+" unique US descriptions · USAJOBS";
+    // Keep the selected measure, search and expanded row when switching views.
+    if(target.childElementCount)return;
     const names=key=>[...new Set(years.flatMap(g=>Object.keys(g[key])))].filter(k=>k!=="Other titles");
     const allTerms=[...new Set([...semanticTopics,"Generative AI","BI tools","Cloud platforms",...names("mentions"),...members])];
     const skills=allTerms.filter(k=>!members.has(k));
     const titles=names("titles").sort((a,b)=>count(years.at(-1),"titles",b)-count(years.at(-1),"titles",a)||a.localeCompare(b,"en"));
-    const categories={topics:"Topics",requested:"Qualifications",titles:"Job titles"};
+    const categories={topics:"Topics",requested:"Skills",titles:"Job titles"};
     let mode="topics", expanded=false, selected="";
-    target.innerHTML='<div class="row between archivehead"><h2>Federal job postings · 2022–2026</h2>'+
+    target.innerHTML='<div class="row between archivehead"><h2>Share of postings by year</h2>'+
       '<div class="switch" role="group" aria-label="Measure">'+Object.entries(categories).map(([id,label])=>
         '<button data-mode="'+id+'">'+label+'</button>').join("")+'</div></div>'+
-      '<div class="sourcechange">January 2022 to November 2026 · New federal postings in three occupations. This archive uses a different set of employers and stays fixed when you change the dates above. Daily tracking began '+date(first.date)+'.</div>'+
+      '<div class="sourcechange"><b>USAJOBS · All levels</b> · This sample covers three federal occupations. Daily tracking began '+date(first.date)+' with a different set of employers.</div>'+
       '<div class="row between controls"><p id="atscope" class="sub"></p>'+
       '<label id="atinference"><input type="checkbox" id="atai" checked> Include AI estimates</label>'+
       '<input type="search" id="atsearch" aria-label="Filter rows" placeholder="Find a topic"></div>'+
@@ -734,11 +738,22 @@ function drawAtlas(root, db) {
     button.onclick=()=>{opened=!opened;show();};show();
   }
   function draw(){
+    for(const id of views)el(id).setAttribute("aria-pressed",id===view);
+    const yearly=view==="yearly";
+    for(const id of ["range","results","updated","dailymethod"])el(id).hidden=yearly;
+    for(const id of ["years","yearpanel","annualmethod"])el(id).hidden=!yearly;
+    const csvLabel=yearly?"Download annual USAJOBS counts as CSV":"Download daily aggregate counts as CSV";
+    el("csv").title=csvLabel;
+    el("csv").setAttribute("aria-label",csvLabel);
+    if(yearly){
+      drawArchive();
+      return;
+    }
+    el("foot").textContent=dailyFoot;
     selection();
     for(const id of ["all","junior"])el(id).setAttribute("aria-pressed",id===level);
-    for(const id of ["roles","trends"])el(id).setAttribute("aria-pressed",id===view);
     const trends=view==="trends";
-    el("headline").innerHTML=trends?'Data science <em>over time.</em>':'Data science, <em>by any name.</em>';
+    el("headline").innerHTML=trends?'Data science <em>day by day.</em>':'Data science, <em>by any name.</em>';
     el("subtitle").textContent=trends?"Compare the titles and skills in open jobs across dates.":"Explore the job titles behind data science work and the skills employers ask for.";
     el("sample").hidden=trends||!hasIntake;
     el("pool").setAttribute("aria-pressed",!onlyNew);
@@ -752,7 +767,6 @@ function drawAtlas(root, db) {
       target.innerHTML='<section id="atsnapshots" class="box"></section><div id="atvolume"></div>'+comparison();
       drawSnapshots();
       drawVolume();
-      drawArchive();
       return;
     }
     const g=sample;
@@ -800,8 +814,9 @@ function drawAtlas(root, db) {
   }
   for(const id of ["all","junior"])el(id).onclick=()=>{level=id;draw();};
   for(const id of ["pool","fresh"])el(id).onclick=()=>{onlyNew=id==="fresh";draw();};
-  for(const id of ["roles","trends"])el(id).onclick=()=>{view=id;draw();};
+  for(const id of views)el(id).onclick=()=>{view=id;draw();};
   el("csv").onclick=()=>{
+    if(view==="yearly")return el("pastcsv").click();
     const rows=[["from","to","level","sample","measure","label","jobs","share_percent","common_boards"]];
     function append(start,end,kind,g){
       rows.push([start,end,level,kind,"volume","Jobs",g?.n??"","",db.panel]);
