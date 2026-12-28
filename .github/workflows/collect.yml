@@ -83,16 +83,25 @@ jobs:
         run: |
           day=$(basename data/reports/*.json .json)
           .venv/bin/python -m observatory.atlas "$day"
+          if test "$GITHUB_EVENT_NAME" = push; then
+            mkdir -p smoke/atlas
+            cp "data/reports/$day.json" smoke/
+            .venv/bin/python -m observatory.atlas "$day" --publish smoke --panel sample.csv
+            .venv/bin/python -m observatory.intake "$day" smoke
+          fi
       - name: Publish only validated semantic aggregates
         if: github.event_name != 'push'
         run: |
           day=$(basename data/reports/*.json .json)
+          if test -f "published/atlas/intake/$day.json"; then exit 0; fi
           .venv/bin/python -m observatory.semantic "$day" --publish published
           .venv/bin/python -m observatory.atlas "$day" --publish published
+          .venv/bin/python -m observatory.intake "$day" published
           cd published
           if test ! -f "atlas/$day.json"; then exit 0; fi
           git add -- "semantic/$day.json" semantic/README.md
           git add -- "atlas/$day.json" atlas/README.md atlas/series.json atlas/atlas.html
+          git add -- "atlas/intake/$day.json" "atlas/intake/$day.bin" atlas/hiring.json
           if ! git diff --cached --quiet; then
             git commit -m "Update responsibility and skill counts for $day"
             git push origin HEAD:history

@@ -1,8 +1,8 @@
 # Data Science Atlas
 
-[Latest counts](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Daily series](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json)
+[Latest counts](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Daily series](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/hiring.json)
 
-**How many open jobs involve work traditionally done by data scientists? How do their titles and qualifications change?** We follow one set of responsibilities across all occupations. Select a responsibility to trace its connections or a job title to open its profile. The optional Junior view uses the same work criteria.
+**How many new jobs involve work traditionally done by data scientists? How do their titles and qualifications change?** We follow one set of responsibilities across all occupations. Select a responsibility to trace its connections or a job title to open its profile. The optional Junior view uses the same work criteria.
 
 ## How a listing enters the sample
 
@@ -28,13 +28,13 @@ Each chart has its own ribbon scale. In the second chart, the counts on both sid
 
 Select a named title in either flow chart or **View all titles**. The introduction comes from a [short editorial description](app/role_descriptions.json) of the occupation. The numbers use only matching listings at the selected seniority level. Close the profile or press Escape to return to the title.
 
-The line tracks daily open jobs with that normalized title across common boards. Zero means no matching listing on an observed day. A gap means there was no observation. The responsibility bars use the latest observed day. Each percentage divides the number of listings linking that duty to the title by the total open listings with that title. Percentages can sum to more than 100%. The all-levels profile keeps earlier USAJOBS announcements in a separate section.
+The line tracks new listings under that title. The duty and skill counts use the selected period and sample. For example, 9/12 means nine of the twelve jobs under this title list that skill as a qualification. Duties and skills can overlap. **Other titles to search for** ranks up to five alternatives to Data Scientist by count for one selected activity. Choosing an activity affects the suggestions only. A profile still covers the full title, and its external link runs a US job search for that title. LinkedIn results are independent of this sample.
 
 ### Topics and qualifications
 
 Requested skills combine explicit requirements with other qualifications, including alternatives. Preferred-only skills are shown separately. Work-only and incidental mentions contribute nothing to requested skill counts. The selection criteria favor measurable analytical tools and can affect their apparent prevalence. The vocabulary and English-language heuristics can omit jobs or include adjacent work. The classifier is exploratory and has no independent whole-ad accuracy estimate.
 
-In **Skills & titles over time**, each row shows the share of selected ads in a period. Expand a row for raw counts. The five green points track the federal sample only. Each line starts its scale at zero and uses its own maximum. Shading increases with the share. The purple column shows the latest open jobs. After a second comparable daily observation, expanding a row also shows the daily trend on common boards when both endpoints have at least 20 matches.
+In **Skills & titles over time**, each row shows the share of selected ads in a period. Expand a row for raw counts. The five green points track the federal sample only. Each line starts its scale at zero and uses its own maximum. Shading increases with the share. The purple column uses the current selection. With at least two measured days, an expanded row also shows how many new jobs matched on each day.
 
 Atlas v3 applies the same reporting rules **after** admission to the federal and daily samples. The initial observation and all five federal years were reprocessed. Changing a topic or turning off **Include AI estimates** leaves the selected jobs, title counts and denominators unchanged.
 
@@ -65,17 +65,19 @@ The [reporting vocabulary](observatory/concepts.py) extends the [skill dictionar
 
 These are exploratory cutoffs, without calibrated probabilities or an independent accuracy estimate. Candidate retrieval can miss unfamiliar wording. The model can also confuse research, product testing and software evaluation. [Tests](tests/test_semantic.py) check paraphrases and common confusions. A zero means no qualifying matches in the selected sample. It cannot establish that the work was absent.
 
-### Open jobs over time
+### New jobs and selected periods
 
-Each UTC observation counts open listings involving data science across all titles, including unrecognized names. A listing open on Monday and Tuesday contributes one to each count. Adding the two counts would double-count that listing. A change of ten jobs means a net increase of ten open listings. The number of newly published listings cannot be inferred from this difference.
+**New jobs by day** uses the first time we observe a US listing on its hiring board. A listing must qualify on that first appearance. Publication can precede discovery. The initial observation on December 26, 2026 establishes which ads were already visible. It has no arrival count. Zero represents a measured day with no new matches. Gaps interrupt the line. An ad discovered after a gap is assigned to its first observed date. The daily table keeps open counts for context. A net decline cannot establish how many jobs closed.
 
-The chart and headline use the same hiring boards on every date. Only compatible collection and Atlas versions are included. When a board fails to respond, the chart recalculates all dates on the remaining common boards. **Daily counts** also shows the original total for every successful board on each date. A successful response may contain zero jobs. Only boards with descriptions contribute to the description count.
+We check every observed US posting ID on eligible boards, including unselected ads and duplicates. We also check the exact title, location and description fingerprint when text exists. A previously observed ID or an exact copy on the same board suppresses a new count. Both keys enter the index even on an edit. A returning ad with a changed ID and wording can count again. A repeated template with the same location and title can hide a distinct hire. Multiple boards can carry similar ads.
 
-The first date establishes the baseline. From the second observation, hover, tap or use the arrow keys to see the total and its change from the first date. Percentage change is omitted when the initial count is zero. Gaps in collection break the line. Counts remain visible even for small samples.
+The public workflow stores one aggregate Bloom filter per capture in `atlas/intake/YYYY-MM-DD.bin` for newly encountered keys across all eligible boards. It contains membership bits without posting records, descriptions, labels or individual hashes. A known public ID can be tested for likely membership. Filters have 20 probes and at least 128 bits per new key. A false positive can very rarely suppress a new count. The first three dates were checked against exact sets from the private snapshots. The archive and public collection run independently. On December 28 total description counts differed on some boards, but every matching board-level Atlas breakdown agreed before joining.
+
+**Open at start + new** begins with all matching jobs on the first observation in the selected range. It adds first appearances on subsequent dates even when those listings later disappear. The start already includes that day's new listings. Older jobs returning or becoming eligible after the start stay out. Each contribution uses its title, duties and qualifications on entry into the sample. **New only** includes every measured first appearance in the inclusive date range, including the first day when a prior capture exists. Both modes use the selected seniority and boards that responded on every date. A missing board can change this panel for earlier days. **Daily counts & open jobs** preserves the original open totals from all reporting boards.
 
 ### Changes in titles and skills
 
-The dashboard shows the latest shares and percentage point changes from the first comparable observation. Trend lines use actual observation dates and independent scales. Changes are hidden when either endpoint has fewer than 20 matching jobs. An intermediate observation below that threshold breaks the line. A single date establishes a baseline. Shifts in shares cannot show that a particular employer renamed or replaced a job.
+The comparison uses new jobs only. It shows the largest changes in share, in percentage points, against the immediately preceding period of equal calendar length. Both windows require complete daily observations after the baseline and at least 20 new jobs each. A change in share cannot establish that a specific employer renamed a position.
 
 ### Federal reference sample
 
@@ -101,11 +103,12 @@ uv sync --locked --extra semantic --extra dashboard
 .venv/bin/python -m observatory.semantic YYYY-MM-DD
 .venv/bin/python -m observatory.atlas YYYY-MM-DD
 .venv/bin/python -m observatory.atlas YYYY-MM-DD --publish /path/to/history-checkout
+.venv/bin/python -m observatory.intake YYYY-MM-DD /path/to/history-checkout
 .venv/bin/streamlit run app/streamlit_app.py
 ```
 
-The publication step verifies the original daily report, board coverage, known labels, sums, junior subset, task-to-title links and skill counts. The history branch holds the daily board aggregates in `atlas/YYYY-MM-DD.json`, along with the compact timeline, summary and self-contained HTML. Change the Atlas version when selection rules, upstream semantic definitions, title labels or seniority definitions change.
+The intake step requires all earlier daily filters in the history checkout. To initialize from a complete local archive, use `--backfill` with the latest day and private inputs for every date. The public file `atlas/hiring.json` combines daily open and new counts with qualifications by title. The original `atlas/series.json` remains available for open counts. The publication step verifies the original daily report, board coverage, known labels, sums, junior subset, task-to-title links and skill counts. The history branch holds the daily board aggregates in `atlas/YYYY-MM-DD.json`, along with the compact timeline, summary and self-contained HTML. Change the Atlas version when selection rules, upstream semantic definitions, title labels or seniority definitions change.
 
 The [Streamlit app](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/) only needs [its dependencies](app/requirements.txt) and public aggregates. It caches the public timeline for 15 minutes and refreshes an open session every 30 minutes. On a network or validation error it identifies the dated fallback bundled with the app. The offline HTML contains a snapshot of the same interface.
 
-In the CSV, filter to `measure = volume` for exactly one row per observed date in the selected level, including zero counts. `jobs` gives the total on `common_boards`. `all_reporting_jobs` gives the original total on `reporting_boards`. The remaining rows describe titles, responsibilities and skills as shares of matched jobs on the common boards. Those rows omit zero counts.
+In the CSV, filter to `measure = volume` and `sample = new` for first appearances, including zeros. The `baseline` row has a blank arrival count. Filter to `open` for daily stocks, or `period_open_plus_new` and `period_new` for the selected breakdown. Do not sum across samples. The `titleSkills` rows use skill and title separated by a vertical bar. Their CSV shares use the entire sample, while the profile shows counts within the title.

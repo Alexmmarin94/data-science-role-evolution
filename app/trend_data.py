@@ -159,3 +159,58 @@ def dashboard_data(series):
     if series["days"][0]["date"] > archive["through"]:
         return {**series, "federal": archive}
     return series
+
+
+def check_title_skills(group):
+    totals = {}
+    for pair, n in group["titleSkills"].items():
+        skill, title = pair.split("|")
+        if type(n) is not int or not 0 < n <= group["titles"].get(title, 0):
+            raise ValueError("Invalid title-specific qualification count")
+        totals[skill] = totals.get(skill, 0) + n
+    if totals != group["requested"]:
+        raise ValueError("Inconsistent title-specific qualifications")
+
+
+def checked_hiring(series):
+    """Treat the initial observation as a stock, never as an inflow."""
+    checked(series)
+    for i, day in enumerate(series["days"]):
+        for level in ("all", "junior"):
+            check_title_skills(day[level])
+        if i == 0:
+            if day["new"] is not None:
+                raise ValueError("Baseline cannot be a daily arrival count")
+            continue
+        new = day["new"]
+        checked(
+            {
+                "version": VERSION,
+                "panel": series["panel"],
+                "days": [
+                    {
+                        **{k: day[k] for k in ("date", "text", "active")},
+                        "all": new["all"],
+                        "junior": new["junior"],
+                    }
+                ],
+            }
+        )
+        for level in ("all", "junior"):
+            subset, total = new[level], day[level]
+            check_title_skills(subset)
+            if subset["n"] > total["n"]:
+                raise ValueError("More arrivals than open jobs")
+            for key in (
+                "titles",
+                "areas",
+                "links",
+                "mentions",
+                "requested",
+                "preferred",
+                "inferred",
+                "titleSkills",
+            ):
+                if any(v > total[key].get(k, 0) for k, v in subset[key].items()):
+                    raise ValueError("Invalid first-seen subset")
+    return series

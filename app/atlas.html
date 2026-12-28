@@ -16,8 +16,17 @@
   <div class="wrap">
     <div class="row between intro">
       <div><h1>Data science, <em>by any name.</em></h1>
-        <p>Track how many jobs involve data science, what employers call them and which skills they ask for.</p></div>
+        <p>Follow new openings, discover titles to search for and see which skills employers ask for.</p></div>
       <div class="switch" role="group" aria-label="Seniority"><button id="atall" aria-pressed="true">All levels</button><button id="atjunior" aria-pressed="false">Junior</button></div>
+    </div>
+    <div id="atrange" class="row between range">
+      <div class="switch" role="group" aria-label="Period">
+        <button data-span="7">7 days</button><button data-span="30">30 days</button><button data-span="90">90 days</button><button data-span="0">All time</button>
+      </div>
+      <div class="row dateset">
+        <label>From <input id="atfrom" type="date"></label>
+        <label>To <input id="atto" type="date"></label>
+      </div>
     </div>
     <div id="atresults"></div>
     <dialog id="atprofile" aria-labelledby="atprofiletitle" aria-describedby="atdescription"></dialog>
@@ -26,8 +35,9 @@
         <p id="atmethod"></p>
         <p>We look for analytical work and supporting skills in English descriptions. Local language models and rules detect responsibilities. Only then do we read the job title. Titles are normalized to a fixed vocabulary, so “Senior Data Scientist, Growth” counts as Data Scientist. Unrecognized names stay in “Other titles”.</p>
         <p>Building data pipelines and deploying models appear as additional activities only when a job already qualifies on analytical work. The main chart lists the ten most frequent recognized titles. The second chart groups additional titles with similar work and shows only titles with at least five jobs. Use “View all titles” for the full count.</p>
-        <p>Each role profile opens with a general description of the occupation. Responsibility percentages use the latest open jobs with that title at the selected seniority level. Several activities can appear in the same listing.</p>
-        <p>We count a listing once on each date it is open, even if it covers several responsibilities. A change in the total reflects the balance of listings entering and leaving the sample. We cannot infer how many were newly published from that change.</p>
+        <p>Each role profile opens with a general description. Its skill and responsibility percentages use jobs with that title in the selected sample. One job can list several activities and skills.</p>
+        <p>New jobs are ads we first saw after the initial capture. We check previous posting IDs and exact copies on each board. A first observation can lag publication. Reposts with different IDs and wording can count again. An ad disappearing from the panel does not establish that the job was filled.</p>
+        <p>“Open at start + new” combines jobs on the first observation in the range with first appearances on later dates. We keep the original classification for each contribution. Returning listings and edits to older jobs do not count as new. “New only” includes first appearances throughout the range, including the start date when available.</p>
         <p>Charts and headline counts use boards that responded on every date. A board can report zero openings. If a board misses a date, we recalculate the whole chart on the remaining boards. The daily table preserves the original counts across all reporting boards.</p>
         <p>Junior includes explicit junior, entry-level, early-career, new graduate and level I titles, excluding internships and senior or managerial titles. Missing seniority is never assumed to mean junior.</p>
         <p>Skills used for selection can appear more often in this sample. The rules can miss relevant jobs or include related roles. Shifts in shares describe this panel and cannot establish that an employer renamed a role.</p>

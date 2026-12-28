@@ -1,6 +1,6 @@
 # Data Science Role Evolution
 
-**How many open jobs involve data science, what do employers call them and which skills do they ask for?** Role Atlas finds analytical work in US job descriptions across occupations. It reads the job title only after a listing qualifies.
+**How many new jobs involve data science, what do employers call them and which skills do they ask for?** Role Atlas finds analytical work in US job descriptions across occupations. It reads the job title only after a listing qualifies.
 
 [Latest Atlas report](https://github.com/Alexmmarin94/data-science-role-evolution/tree/history/atlas) · [Download the interactive HTML](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Method](ATLAS.md) · [Collection runs](https://github.com/Alexmmarin94/data-science-role-evolution/actions/workflows/collect.yml)
 
@@ -12,10 +12,12 @@
 uv run --locked --extra dashboard streamlit run app/streamlit_app.py
 ```
 
-- Follow **Open jobs over time** across all titles on the same hiring boards. Expand **Daily counts** for the original counts across all reporting boards. Each listing counts once per observation while open.
+- **New jobs by day** tracks first appearances on the same hiring boards. Expand **Daily counts & open jobs** to see how many jobs were open on each date.
+- Choose 7, 30 or 90 days, all time or exact dates. **Open at start + new** combines the first observation in the range and subsequent new listings. **New only** counts first appearances throughout the range. The first collection is a baseline.
+- Choose a responsibility under **Other titles to search for** to find alternatives to Data Scientist.
 - Trace eight activities to the ten most frequent recognized titles. Select **more titles** to open a second flow chart for other names with at least five jobs each. **View all titles** includes rare names.
-- Select a title in either chart or the full list for a brief role description, daily open job counts and a breakdown of responsibilities for that title. Close the profile to return to the same spot.
-- Follow requested skills, preferences and changes in job titles on common hiring boards. A single date establishes a baseline. The same listing can recur across days.
+- Select a title in either chart or the full list for a brief role description, daily arrivals, responsibilities, requested skills and a LinkedIn title search. Close the profile to return to the same spot.
+- Follow requested skills, preferences and changes in job titles on common hiring boards. Share changes compare new jobs in consecutive periods of equal length when both have sufficient data.
 - In **Skills & titles over time**, compare topics, qualifications or job titles. Search for A/B testing to find **Experimentation**. Expand the row for method counts. Switch off **Include AI estimates** to see only direct mentions. [How topics are counted](ATLAS.md#topics-and-qualifications)
 - The dashed line separates the [USAJOBS federal archive](ATLAS.md#federal-reference-sample) through November 2026 from the daily employer sample starting December 26, 2026. Daily changes and junior breakdowns are only available for the latter.
 - Use **Junior** to see explicitly marked entry-level openings. Export daily statistics for the selected group as CSV.
@@ -92,4 +94,4 @@ Requests are spaced by at least one second per host, with bounded concurrency, t
 
 The workflow validates the aggregate schema and writes one JSON file per UTC day and a current summary on the **history** branch. The first snapshot of the day is retained unless a later run has more successful boards. Below 90% board availability, publication stops. Check the workflow log and the per-board status before drawing comparisons. Changes in a single large board can materially affect totals.
 
-Hosted runners are ephemeral. This public workflow retains only aggregate history. Posting-level longitudinal analysis requires running the collector against a persistent private `data/` directory. No raw job texts, URLs, contact details or individual IDs are published by the workflow.
+Hosted runners are ephemeral. The public workflow retains counts and panel-wide [Bloom filters](ATLAS.md#new-jobs-and-selected-periods) to recognize previously observed public postings across runs. Posting-level longitudinal analysis requires running the collector against a persistent private `data/` directory. No raw job texts, URLs, contact details or individual IDs are published by the workflow.

@@ -246,7 +246,9 @@ def eligible(coverage):
     }
 
 
-def classify_ads(frame, evidence, skill_rows, coverage, encoder=None):
+def classify_ads(
+    frame, evidence, skill_rows, coverage, encoder=None, selected_ads=None
+):
     """Join only on source and job ID. Never reuse the old family column."""
     counts = eligible(coverage)
     boards = {
@@ -289,18 +291,34 @@ def classify_ads(frame, evidence, skill_rows, coverage, encoder=None):
                 junior = is_junior(title)
                 if junior:
                     record(boards[b]["junior"], name, areas, labels)
+                if selected_ads is not None:
+                    selected_ads.append(
+                        {
+                            "board": b,
+                            "job_id": i,
+                            "title": name,
+                            "junior": junior,
+                            "areas": sorted(areas),
+                            "skills": labels,
+                            "topics": [],
+                        }
+                    )
                 if encoder is not None:
                     pending.append((b, junior, list(candidates(text, labels))))
     if pending:
         matches = infer([pairs for _, _, pairs in pending], encoder)
-        for (board, junior, _), topics in zip(pending, matches, strict=True):
+        for index, ((board, junior, _), topics) in enumerate(
+            zip(pending, matches, strict=True)
+        ):
+            if selected_ads is not None:
+                selected_ads[index]["topics"] = sorted(topics)
             boards[board]["all"]["inferred"].update(topics)
             if junior:
                 boards[board]["junior"]["inferred"].update(topics)
     return {"date": coverage["date"], "version": VERSION, "boards": boards}
 
 
-def extract_day(data, coverage):
+def extract_day(data, coverage, selected_ads=None):
     from .semantic.encoder import Encoder
 
     day = coverage["date"]
@@ -313,4 +331,5 @@ def extract_day(data, coverage):
         pl.read_parquet(data / "semantic" / f"{day}.skills.parquet"),
         coverage,
         encoder=Encoder(data / "minilm"),
+        selected_ads=selected_ads,
     )

@@ -130,13 +130,13 @@ def dump(path, report):
     path.write_text(json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n")
 
 
-def publish(data, day, destination):
+def publish(data, day, destination, panel_path="configs/boards.csv"):
     from app.render import offline
 
     source = json.loads((destination / f"{day}.json").read_text())
     local = json.loads((data / "reports" / f"{day}.json").read_text())
     for item in (source, local):
-        validate_coverage(item, panel("configs/boards.csv"), day)
+        validate_coverage(item, panel(panel_path), day)
     if source != local:
         print("Keeping the original daily observation. Different capture skipped.")
         return
@@ -162,6 +162,10 @@ def publish(data, day, destination):
     dump(folder / f"{day}.json", report)
     dump(folder / "series.json", timeline)
     (folder / "atlas.html").write_text(page)
+    write_summary(folder, timeline)
+
+
+def write_summary(folder, timeline):
     latest = timeline["days"][-1]
     group = latest["all"]
     top = sorted(
@@ -200,16 +204,33 @@ def publish(data, day, destination):
         "The sample includes overlapping types of work. Counts cannot establish an occupation change for an individual employer or worker.",
         "",
     ]
+    if "new" in latest:
+        lines[6:6] = [
+            "## New jobs by day",
+            "",
+            "Count each listing when first observed. The initial capture establishes the baseline. Publication can precede discovery. [Download the daily series with new jobs and skills by title](hiring.json).",
+            "",
+            "| Date (UTC) | First appearances |",
+            "|---|---:|",
+            *(
+                f"| {d['date']} | {d['new']['all']['n'] if d['new'] else 'Baseline'} |"
+                for d in reversed(timeline["days"])
+            ),
+            "",
+        ]
     (folder / "README.md").write_text("\n".join(lines))
 
 
 def run(data, day):
     coverage = json.loads((data / "reports" / f"{day}.json").read_text())
     check(coverage["date"] == day)
-    report = extract_day(data, coverage)
+    selected = []
+    report = extract_day(data, coverage, selected)
     validate(report, coverage)
     (data / "atlas").mkdir(exist_ok=True)
     dump(data / "atlas" / f"{day}.json", report)
+    # Private input for first-seen attribution. Only aggregates can be published.
+    dump(data / "atlas" / f"{day}.selected.json", selected)
     print("Selected", series([report])["days"][0]["all"]["n"], "listings by work")
 
 
@@ -218,8 +239,9 @@ if __name__ == "__main__":
     cli.add_argument("day", type=lambda s: date.fromisoformat(s).isoformat())
     cli.add_argument("--data", type=Path, default=Path("data"))
     cli.add_argument("--publish", type=Path)
+    cli.add_argument("--panel", default="configs/boards.csv")
     args = cli.parse_args()
     if args.publish:
-        publish(args.data, args.day, args.publish)
+        publish(args.data, args.day, args.publish, args.panel)
     else:
         run(args.data, args.day)

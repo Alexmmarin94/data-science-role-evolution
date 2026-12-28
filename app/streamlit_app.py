@@ -5,16 +5,16 @@ from urllib.request import urlopen
 
 import streamlit as st
 from render import ROOT, assets
-from trend_data import VERSION, checked, dashboard_data
+from trend_data import VERSION, checked_hiring, dashboard_data
 
-URL = "https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/series.json"
+URL = "https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/hiring.json"
 st.set_page_config(page_title="Role Atlas · Data science", page_icon="◈", layout="wide")
 
 
 @st.cache_data(ttl=900, show_spinner=False)
 def fetch(url, version):
     with urlopen(f"{url}?v={version}", timeout=8) as response:
-        return checked(json.load(response))
+        return checked_hiring(json.load(response))
 
 
 html, css, js = assets()
@@ -37,7 +37,7 @@ def report():
     try:
         data = fetch(URL, VERSION)
     except (OSError, KeyError, TypeError, ValueError, AttributeError):
-        data = checked(json.loads((ROOT / "baseline.json").read_text()))
+        data = checked_hiring(json.loads((ROOT / "baseline.json").read_text()))
         st.info(
             "The live feed is unavailable. Showing the saved snapshot from "
             + data["days"][-1]["date"]

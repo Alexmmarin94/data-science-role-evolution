@@ -323,3 +323,52 @@
   #atlas .profile-reading{padding-top:9px}
   #atlas .duty{font-size:13px}
 }
+
+/* A single period controls arrivals, search suggestions, profiles and skills. */
+#atlas .range{margin-bottom:20px;gap:12px;flex-wrap:wrap}
+#atlas .range .switch{background:#e8ebf3}
+#atlas .dateset label{font-size:13px;font-weight:550;color:var(--muted)}
+#atlas .dateset input,#atlas .searchguide select{font:inherit;color:var(--ink);border:1px solid #d5daea;border-radius:9px;padding:8px 10px;background:white;max-width:100%;cursor:pointer;color-scheme:light}
+#atlas .dateset input{margin-left:6px;min-height:39px}
+#atlas .dateset input:focus-visible,#atlas .searchguide select:focus-visible{outline:2px solid var(--accent)}
+#atlas .periodtotal{background:#eeecff;color:var(--accent);font-weight:600;white-space:nowrap;font-size:14px;padding:6px 12px;border-radius:24px}
+#atlas .volume>.row,#atlas .searchguide>.row,#atlas .scopebar{flex-wrap:wrap}
+#atlas .onepoint{font-size:14px;color:var(--muted);background:#f7f8fb;padding:18px;border-radius:12px}
+#atlas .volume #atchange{font-size:13px;overflow-wrap:anywhere}
+#atlas .scopebar{margin:29px 0 16px}
+#atlas .scopebar .sub{margin-top:4px}
+#atlas .scopebar .smallcaps{color:var(--accent)}
+#atlas .searchguide select{font-size:14px}
+#atlas .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#atlas .chips button,#atlas .chips span{background:#f1f0ff;color:#4638bf;border:1px solid #e3e0fa;display:inline-flex;align-items:center;gap:8px;font-size:14px;border-radius:9px;padding:8px 12px;text-align:left;line-height:1.35;font-weight:550}
+#atlas .chips b{font-size:12px;opacity:.85}
+#atlas .chips button:hover{border-color:var(--accent);background:#e6e2fc}
+#atlas .role-skills{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+#atlas .role-skills h3{margin:0;font:inherit;font-weight:640;font-size:17px}
+#atlas .role-skills .chips{margin-top:10px}
+#atlas .role-skills .chips span{color:#145c63;border:0;background:#e9f7f5;font-size:13px;padding:6px 10px}
+#atlas .role-skills summary,#atlas .jobsearch{font-size:13px;color:var(--accent);font-weight:550}
+#atlas .role-skills details{margin-top:10px}
+#atlas .jobsearch{display:inline-block;margin-top:14px;text-decoration:none}
+#atlas .jobsearch:hover{text-decoration:underline}
+#atlas .shift{display:grid;grid-template-columns:1fr auto 70px;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+#atlas .shift b{text-align:right}
+#atlas .scopebar .switch,#atlas .range .switch{flex-shrink:0}
+#atlas .evidence .graph{height:94px;margin:12px 12px 44px 40px}
+#atlas .graph svg{top:0;left:0}
+@media(max-width:760px){
+  #atlas .range,#atlas .range>.switch,#atlas .scopebar>.switch,#atlas .dateset{width:100%}
+  #atlas .range .switch button,#atlas .scopebar .switch button{flex:1 1 auto;padding:7px 4px;font-size:13px}
+  #atlas .dateset label{display:flex;flex:1;align-items:center;min-width:0;gap:5px}
+  #atlas .dateset input{width:100%;min-width:0;margin:0;padding:6px 5px}
+  #atlas .chips{gap:6px;margin-top:12px}
+  #atlas .chips button{font-size:13px;padding:7px 9px}
+  #atlas .shift{font-size:12px;gap:6px;grid-template-columns:1fr auto 50px}
+  #atlas .scopebar{margin-top:24px}
+  #atlas .searchguide select{width:100%}
+  #atlas .periodtotal{font-size:12px;padding:5px 8px}
+}
+@media(max-width:420px){
+  #atlas .dateset label{flex-direction:column;align-items:stretch}
+  #atlas .range{gap:8px}
+}

@@ -249,7 +249,7 @@ def test_app_validates_and_exports_only_counts():
     page = offline(saved)
     assert "drawAtlas(" in page and "Junior" in page and "Data science" in page
     assert "secret-1" not in page
-    assert "Open jobs over time" in page
+    assert "New jobs by day" in page
     # The previously deployed feed did not include full-coverage counts.
     saved["days"] = saved["days"][:1]
     observed = saved["days"][0].pop("observed")
