@@ -1,6 +1,6 @@
-# Data Science Atlas · 2026-12-29
+# Data Science Atlas · 2026-12-30
 
-**1,031** open listings matched data science work among 25,739 descriptions from 352 US hiring boards. Titles are read after selection.
+**1,031** open listings matched data science work among 25,676 descriptions from 351 US hiring boards. Titles are read after selection.
 
 [Open Role Atlas](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Time series](series.json) · [Method](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md)
 
@@ -10,6 +10,7 @@ Count each listing when first observed. The initial capture establishes the base
 
 | Date (UTC) | First appearances |
 |---|---:|
+| 2026-12-30 | 8 |
 | 2026-12-29 | 9 |
 | 2026-12-28 | 1 |
 | 2026-12-27 | 0 |
@@ -21,6 +22,7 @@ Compare the same 369 boards across dates. Each ad counts once on each date it re
 
 | Date (UTC) | Open jobs on common boards | Open jobs on all reporting boards |
 |---|---:|---:|
+| 2026-12-30 | 1,031 | 1,031 |
 | 2026-12-29 | 1,031 | 1,031 |
 | 2026-12-28 | 1,032 | 1,032 |
 | 2026-12-27 | 1,035 | 1,035 |
@@ -30,20 +32,20 @@ Compare the same 369 boards across dates. Each ad counts once on each date it re
 
 | Normalized title | Listings | Share |
 |---|---:|---:|
-| Machine Learning Engineer | 136 | 13.2% |
-| Data Scientist | 111 | 10.8% |
-| Software Engineer | 89 | 8.6% |
-| Analyst | 35 | 3.4% |
+| Machine Learning Engineer | 135 | 13.1% |
+| Data Scientist | 113 | 11.0% |
+| Software Engineer | 91 | 8.8% |
+| Analyst | 36 | 3.5% |
 | Analytics Engineer | 29 | 2.8% |
 | Research Scientist | 25 | 2.4% |
 | Research Engineer | 23 | 2.2% |
 | Machine Learning Scientist | 22 | 2.1% |
 | Product Manager | 19 | 1.8% |
-| Data Engineer | 16 | 1.6% |
+| Strategy & Operations | 17 | 1.6% |
 | Member of Technical Staff | 16 | 1.6% |
-| Strategy & Operations | 16 | 1.6% |
 | AI Engineer | 15 | 1.5% |
-| Analytics Manager | 14 | 1.4% |
+| Data Engineer | 15 | 1.5% |
+| Analytics Manager | 13 | 1.3% |
 | Quantitative Researcher | 13 | 1.3% |
 | Scientist | 13 | 1.3% |
 | Data Analyst | 12 | 1.2% |
@@ -51,9 +53,9 @@ Compare the same 369 boards across dates. Each ad counts once on each date it re
 | Applied Scientist | 11 | 1.1% |
 | Engineering Manager | 11 | 1.1% |
 | Analytics Lead | 10 | 1.0% |
-| Marketing Manager | 10 | 1.0% |
+| Systems Engineer | 10 | 1.0% |
+| Marketing Manager | 9 | 0.9% |
 | Operations Manager | 9 | 0.9% |
-| Systems Engineer | 9 | 0.9% |
 | Data Science Manager | 8 | 0.8% |
 | Product Analyst | 8 | 0.8% |
 | Marketing Analyst | 7 | 0.7% |
@@ -74,6 +76,6 @@ Compare the same 369 boards across dates. Each ad counts once on each date it re
 | Decision Scientist | 1 | 0.1% |
 | Economist | 1 | 0.1% |
 | Financial Analyst | 1 | 0.1% |
-| Other titles | 268 | 26.0% |
+| Other titles | 265 | 25.7% |
 
 The sample includes overlapping types of work. Counts cannot establish an occupation change for an individual employer or worker.
