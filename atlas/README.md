@@ -1,6 +1,6 @@
-# Data Science Atlas · 2027-01-01
+# Data Science Atlas · 2027-01-02
 
-**1,021** open listings matched data science work among 25,543 descriptions from 351 US hiring boards. Titles are read after selection.
+**1,020** open listings matched data science work among 25,537 descriptions from 351 US hiring boards. Titles are read after selection.
 
 [Open Role Atlas](https://alexmmarin94-data-science-role-evolutio-appstreamlit-app-snijga.streamlit.app/) · [Download the interactive report](https://raw.githubusercontent.com/Alexmmarin94/data-science-role-evolution/history/atlas/atlas.html) · [Time series](series.json) · [Method](https://github.com/Alexmmarin94/data-science-role-evolution/blob/main/ATLAS.md)
 
@@ -10,6 +10,7 @@ Count each listing when first observed. The initial capture establishes the base
 
 | Date (UTC) | First appearances |
 |---|---:|
+| 2027-01-02 | 0 |
 | 2027-01-01 | 1 |
 | 2026-12-31 | 0 |
 | 2026-12-30 | 8 |
@@ -24,6 +25,7 @@ Compare the same 369 boards across dates. Each ad counts once on each date it re
 
 | Date (UTC) | Open jobs on common boards | Open jobs on all reporting boards |
 |---|---:|---:|
+| 2027-01-02 | 1,020 | 1,020 |
 | 2027-01-01 | 1,021 | 1,021 |
 | 2026-12-31 | 1,022 | 1,022 |
 | 2026-12-30 | 1,031 | 1,031 |
@@ -37,11 +39,11 @@ Compare the same 369 boards across dates. Each ad counts once on each date it re
 | Normalized title | Listings | Share |
 |---|---:|---:|
 | Machine Learning Engineer | 135 | 13.2% |
-| Data Scientist | 113 | 11.1% |
+| Data Scientist | 112 | 11.0% |
 | Software Engineer | 90 | 8.8% |
 | Analyst | 35 | 3.4% |
 | Analytics Engineer | 28 | 2.7% |
-| Research Scientist | 25 | 2.4% |
+| Research Scientist | 25 | 2.5% |
 | Research Engineer | 23 | 2.3% |
 | Machine Learning Scientist | 22 | 2.2% |
 | Product Manager | 19 | 1.9% |
